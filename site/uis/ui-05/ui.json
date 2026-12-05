@@ -1,5 +1,17 @@
 {
-  "name": "UI 5",
-  "author": "",
-  "screens": ["screen-1.html"]
+  "name": "Sustainability card with gifts",
+  "author": "Matias",
+  "screens": ["giver.html", "receiver.html"],
+  "prototypes": [
+    {
+      "label": "The gift giver",
+      "sublabel": "Makes a gift tag from the jeans' DPP",
+      "screens": ["giver.html"]
+    },
+    {
+      "label": "The gift receiver",
+      "sublabel": "Scans the tag and unwraps the story",
+      "screens": ["receiver.html"]
+    }
+  ]
 }

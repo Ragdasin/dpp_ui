@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giver · Sustainability gift tag</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="shared.js"></script>
+<script>
+
+const steps=n=>`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+function G_dpp(){
+  return `<div class="scroll">
+    <div class="who"><div class="dot"></div><div><b>Digital Product Passport</b><span>Scanned from the label QR code</span></div></div>
+    <div class="hero">
+      <div class="hero-img">${jeans(96)}</div>
+      <div class="hero-body">
+        <div class="brand">Nordvik Denim</div>
+        <div class="pname">Regular Fit Jeans</div>
+        <div class="facts"><span class="fact">98% organic cotton</span><span class="fact">Made in Portugal</span></div>
+      </div>
+    </div>
+    <div class="row-card static"><div class="tile" style="background:var(--purplebg)">${I.layers('#6A5ACD')}</div><div class="txt"><div class="t">Materials</div><div class="s">Cotton, elastane, metal buttons</div></div><span class="chev">${I.chev}</span></div>
+    <div class="row-card static"><div class="tile" style="background:var(--amberbg)">${I.leaf('#B9801A')}</div><div class="txt"><div class="t">Carbon footprint</div><div class="s">11.2 kg CO₂e</div></div><span class="chev">${I.chev}</span></div>
+    <div class="row-card static"><div class="tile" style="background:var(--greenbg)">${I.needle('#2F8F5B')}</div><div class="txt"><div class="t">Care &amp; repair</div><div class="s">Washing, repairs and spare parts</div></div><span class="chev">${I.chev}</span></div>
+    <button class="row-card cta" onclick="go('g','card')">
+      <div class="tile" style="background:var(--redbg)">${I.gift('#D2513C')}</div>
+      <div class="txt"><div class="t">Give as a gift</div><div class="s">Print a sustainability gift tag</div></div>
+      <span class="chev">${I.chev}</span>
+    </button>
+  </div>`;
+}
+function G_card(){
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('g','dpp')">${I.back}</button><span class="ttl">Gift tag</span></div>
+    ${steps(1)}
+    <div class="h-mid">Who is it for?</div>
+    <div class="lead">The tag goes on the gift. The receiver scans it to see the jeans' story.</div>
+    <div class="label" style="margin-top:0">Occasion</div>
+    <div class="chips">${OCCASIONS.map(o=>`<button class="chip ${S.occasion===o?'on':''}" onclick="S.occasion='${o}';S.msg=GREETING['${o}'];render()">${o}</button>`).join('')}</div>
+    <div class="label">Names</div>
+    <div class="two">
+      <label class="field"><span>To</span><input value="${esc(S.to)}" oninput="S.to=this.value;save()"></label>
+      <label class="field"><span>From</span><input value="${esc(S.from)}" oninput="S.from=this.value;save()"></label>
+    </div>
+    <div class="label" style="margin-top:6px">Greeting</div>
+    <textarea rows="3" oninput="S.msg=this.value;save()">${esc(S.msg)}</textarea>
+  </div>
+  <div class="footer"><button class="btn" onclick="go('g','facts')">Next</button></div>`;
+}
+function toggleFact(id){
+  if(S.facts.includes(id)) S.facts=S.facts.filter(f=>f!==id);
+  else if(S.facts.length<4) S.facts=[...S.facts,id];
+  render();
+}
+function G_facts(){
+  const full=S.facts.length>=4;
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('g','card')">${I.back}</button><span class="ttl">Gift tag</span></div>
+    ${steps(2)}
+    <div class="h-mid">What should the tag say?</div>
+    <div class="lead">Taken straight from the jeans' DPP. Pick up to four.</div>
+    ${FACTS.map(f=>{const on=S.facts.includes(f.id);const dim=!on&&full;return `<button class="row-card" style="${dim?'opacity:.45':''}" onclick="toggleFact('${f.id}')">
+      ${factIcon(f,'sm')}
+      <div class="txt"><div class="t" style="font-size:16.5px">${f.label}</div><div class="s">${f.value} · ${f.note}</div></div>
+      <span class="toggle ${on?'on':''}"></span></button>`}).join('')}
+    <div class="hint" style="margin-top:4px">${S.facts.length} of 4 chosen</div>
+  </div>
+  <div class="footer"><button class="btn" ${S.facts.length?'':'disabled'} onclick="go('g','preview')">Preview tag</button></div>`;
+}
+function G_preview(){
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('g','facts')">${I.back}</button><span class="ttl">Gift tag</span></div>
+    ${steps(3)}
+    <div class="h-mid">Your gift tag</div>
+    <div class="lead">Print it and tie it to the gift. The QR code opens the jeans' DPP.</div>
+    <div style="padding:4px 6px 10px">${giftTag(S)}</div>
+  </div>
+  <div class="footer"><button class="btn green" onclick="S.printed=true;go('g','done')">Print gift tag</button></div>`;
+}
+function G_done(){
+  return `<div class="scroll">
+    <div class="big-icon" style="background:var(--greenbg)">${I.printer('#2F8F5B')}</div>
+    <div class="h-mid">Ready to wrap</div>
+    <div class="lead">The tag is printing. Tie it to the gift, and ${esc(S.to)||'the receiver'} can scan it when they open it.</div>
+    <div class="card">
+      <div class="kv"><span>Occasion</span><span>${S.occasion}</span></div>
+      <div class="kv"><span>To</span><span>${esc(S.to)}</span></div>
+      <div class="kv"><span>From</span><span>${esc(S.from)}</span></div>
+      <div class="kv"><span>Facts on the tag</span><span>${S.facts.length}</span></div>
+    </div>
+    <div class="note" style="margin-top:14px">${I.info('#2F8F5B')}<div>The QR code links to the DPP, so the facts follow the jeans if they are ever resold or passed on.</div></div>
+  </div>
+  <div class="footer"><button class="btn ghost" onclick="go('g','dpp')">Back to passport</button></div>`;
+}
+const GS={dpp:G_dpp,card:G_card,facts:G_facts,preview:G_preview,done:G_done};
+draw=()=>GS[S.g]();
+// Opening (or reloading) the giver's phone starts the demo over, for both phones.
+S=fresh(); render();
+
+</script>
+</body>
+</html>

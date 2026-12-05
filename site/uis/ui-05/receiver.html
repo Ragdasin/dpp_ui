@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receiver · Sustainability gift tag</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="shared.js"></script>
+<script>
+
+function R_wait(){
+  const ready=S.printed;
+  return `<div class="scroll">
+    <div class="topnav"><span class="ttl">Scan</span></div>
+    <div class="camera">
+      <div class="scene">
+        ${ready?giftTag(S,true):`<div class="tag small" style="text-align:center;color:var(--muted);padding:44px 18px;font-size:14px"><div class="tag-hole"></div>No gift tag yet</div>`}
+      </div>
+      <div class="reticle"></div>
+      <div class="cam-hint">${ready?'Gift tag found':'Point the camera at the gift tag'}</div>
+    </div>
+    ${ready?'':`<div class="hint" style="margin-top:14px">Print the tag on the giver's phone first</div>`}
+  </div>
+  <div class="footer"><button class="btn" ${ready?'':'disabled'} onclick="go('r','gift')">Open gift tag</button></div>`;
+}
+function openGift(){ S.opened=true; render(); later(()=>{ S.r='reveal'; },750); }
+function R_gift(){
+  return `<div class="scroll" style="text-align:center">
+    <div class="topnav"><button class="back" onclick="S.opened=false;go('r','wait')">${I.back}</button><span class="ttl">${S.occasion}</span></div>
+    <div class="h-mid" style="margin-top:20px">A gift from ${esc(S.from)||'someone'}</div>
+    <div class="lead">For ${esc(S.to)||'you'}</div>
+    <div class="unwrap ${S.opened?'':'wiggle'}" onclick="openGift()">${giftBox(220,S.opened)}</div>
+    <div class="hint" style="font-size:14px">${S.opened?'Opening…':'Tap the gift to open it'}</div>
+  </div>`;
+}
+function meter(f){
+  if(f.pos==null) return '';
+  return `<div class="meter"><div class="meter-track"><div class="meter-fill" style="width:${f.pos}%;background:${f.color};opacity:.35"></div><div class="meter-dot" style="left:${f.pos}%;border-color:${f.color}"></div></div>
+    <div class="meter-scale"><span>Average jeans</span><span>Best in class</span></div></div>`;
+}
+function R_reveal(){
+  const chosen=FACTS.filter(f=>S.facts.includes(f.id));
+  return `<div class="scroll">
+    <div class="h-big reveal" style="margin:14px 0 16px">Congratz,<br>${esc(S.to)||'you'}!</div>
+    <div class="hero reveal">
+      <div class="hero-img" style="height:150px">${jeans(96)}</div>
+      <div class="hero-body"><div class="brand">Nordvik Denim</div><div class="pname" style="margin-bottom:0">Regular Fit Jeans</div></div>
+    </div>
+    <div class="msg-bubble">${esc(S.msg)}</div>
+    <div class="msg-from">From ${esc(S.from)}</div>
+    <div class="label">Why your jeans are special</div>
+    ${chosen.map(f=>`<div class="fact-card"><div class="fact-top">${factIcon(f,'sm')}<div><div class="t">${f.label}</div><div class="s">${f.note}</div></div><div class="v">${f.value}</div></div>${meter(f)}</div>`).join('')}
+  </div>
+  <div class="footer"><button class="btn green" onclick="S.added=true;go('r','added')">Add to my wardrobe</button></div>`;
+}
+function R_added(){
+  return `<div class="scroll">
+    <div class="big-icon" style="background:var(--greenbg)">${I.hanger('#2F8F5B')}</div>
+    <div class="h-mid">In your wardrobe</div>
+    <div class="lead">The jeans' DPP is saved with you, so care tips and repairs are always one tap away.</div>
+    <div class="row-card static"><div class="tile" style="background:var(--greenbg)">${I.needle('#2F8F5B')}</div><div class="txt"><div class="t">Care &amp; repair</div><div class="s">Free repairs · spare patch in the pocket</div></div><span class="chev">${I.chev}</span></div>
+    <div class="row-card static"><div class="tile" style="background:var(--purplebg)">${I.layers('#6A5ACD')}</div><div class="txt"><div class="t">Full passport</div><div class="s">Materials, origin and footprint</div></div><span class="chev">${I.chev}</span></div>
+  </div>
+  <div class="footer"><button class="btn ghost" onclick="go('r','reveal')">Back to the gift</button></div>`;
+}
+const RS={wait:R_wait,gift:R_gift,reveal:R_reveal,added:R_added};
+draw=()=>RS[S.r]();
+S=load(); paint();
+
+</script>
+</body>
+</html>
