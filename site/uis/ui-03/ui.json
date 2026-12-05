@@ -1,5 +1,12 @@
 {
-  "name": "UI 3",
-  "author": "",
-  "screens": ["screen-1.html"]
+  "name": "Easier resale with the DPP",
+  "author": "Matias",
+  "screens": ["seller.html"],
+  "prototypes": [
+    {
+      "label": "The seller's DPP",
+      "sublabel": "Too worn for take-back, so it is resold through partners",
+      "screens": ["seller.html"]
+    }
+  ]
 }

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller · Easier resale</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="shared.js"></script>
+<script>
+
+const P=()=>PLATFORMS.find(p=>p.id===S.platform);
+function S_dpp(){
+  return `<div class="scroll">
+    <div class="who"><div class="dot"></div><div><b>Digital Product Passport</b><span>Scanned from the tongue label</span></div></div>
+    <div class="hero">
+      <div class="hero-img" style="background:#EEF2EC">${sneaker(190)}</div>
+      <div class="hero-body">
+        <div class="brand">${PRODUCT.brand}</div>
+        <div class="pname" style="margin-bottom:0">${PRODUCT.name}</div>
+      </div>
+    </div>
+    <div class="row-card static"><div class="tile" style="background:var(--purplebg)">${I.layers('#6A5ACD')}</div><div class="txt"><div class="t">Materials</div><div class="s">Recycled mesh, rubber</div></div><span class="chev">${I.chev}</span></div>
+    <div class="row-card static"><div class="tile" style="background:var(--amberbg)">${I.leaf('#B9801A')}</div><div class="txt"><div class="t">Carbon footprint</div><div class="s">${PRODUCT.co2}</div></div><span class="chev">${I.chev}</span></div>
+    <div class="row-card static"><div class="tile" style="background:var(--greenbg)">${I.needle('#2F8F5B')}</div><div class="txt"><div class="t">Care &amp; repair</div><div class="s">Cleaning, resoling and laces</div></div><span class="chev">${I.chev}</span></div>
+    <button class="row-card cta" onclick="go('s','photos')">
+      <div class="tile" style="background:var(--bluebg)">${I.tag('#3B6FD8')}</div>
+      <div class="txt"><div class="t">Resell</div><div class="s">List it on a secondhand marketplace</div></div>
+      <span class="chev">${I.chev}</span>
+    </button>
+  </div>`;
+}
+function S_photos(){
+  const slot=i=> S.photos>i
+    ? `<div class="photo" style="width:150px;height:150px;background:#ECE8E0">${sneaker(130,true)}<span class="src" style="background:#fff;color:var(--ink)">Photo ${i+1}</span></div>`
+    : `<button class="photo add" style="width:150px;height:150px" ${S.photos===i?'':'disabled'} onclick="S.photos++;render()"><div>${I.camera('#8A857F')}<br>${i===0?'Side view':'Sole &amp; toe'}</div></button>`;
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('s','dpp')">${I.back}</button><span class="ttl">Resell</span></div>
+    <div class="h-mid">Take a photo or two</div>
+    <div class="lead">We check the condition to see if ${PRODUCT.brand} can buy your pair back.</div>
+    <div class="photos" style="gap:14px">${slot(0)}${slot(1)}</div>
+    <div class="note" style="margin-top:18px">${I.info('#2F8F5B')}<div>Pairs in good condition are bought back and resold as ${PRODUCT.brand} Pre-loved.</div></div>
+  </div>
+  <div class="footer"><button class="btn" ${S.photos?'':'disabled'} onclick="check()">Check condition</button>${S.photos?'':'<div class="hint">Take at least one photo</div>'}</div>`;
+}
+function check(){ go('s','checking'); later(()=>{ S.s='result'; },1800); }
+function S_checking(){
+  return `<div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <div style="width:180px;height:180px;border-radius:28px;background:#ECE8E0;display:grid;place-items:center;margin-bottom:26px">${sneaker(150,true)}</div>
+    <div class="spinner" style="width:28px;height:28px;margin-bottom:16px"></div>
+    <div class="h-mid" style="font-size:22px">Checking condition…</div>
+    <div class="lead">Comparing your photos with the DPP</div>
+  </div>`;
+}
+function S_result(){
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('s','photos')">${I.back}</button><span class="ttl">Resell</span></div>
+    <div class="h-mid">Too worn for us to buy back</div>
+    <div class="lead">Your Pace Runners have had a good life, so they can't go into our Pre-loved range. But they still have value to someone else.</div>
+    <div class="card">
+      <div class="kv"><span>Sole</span><span style="color:var(--red)">Heavy wear</span></div>
+      <div class="kv"><span>Upper</span><span>Creased, light stains</span></div>
+      <div class="kv"><span>Overall</span><span>Worn</span></div>
+    </div>
+    <div class="label">Give them a new life with our partners</div>
+    ${PLATFORMS.map(p=>`<button class="row-card pick ${S.platform===p.id?'on':''}" onclick="S.platform='${p.id}';render()">
+      <div class="tile letter" style="background:${p.bg};color:${p.fg}">${p.init}</div>
+      <div class="txt"><div class="t">${p.name}</div><div class="s">${p.sub}</div></div>
+      <span class="radio ${S.platform===p.id?'on':''}"></span></button>`).join('')}
+    <div class="note" style="margin-top:6px">${I.info('#2F8F5B')}<div>The DPP goes with them, so the listing is filled in for you and the next owner gets the full story.</div></div>
+  </div>
+  <div class="footer"><button class="btn" onclick="go('s','listing')">Continue with ${P().name}</button></div>`;
+}
+function S_listing(){
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('s','result')">${I.back}</button><span class="ttl">${P().name}</span></div>
+    <div class="h-mid">Check your listing</div>
+    <div class="lead">Filled in from the DPP and your photos.</div>
+    <div class="photos">
+      <div class="photo">${sneaker(84)}<span class="src">DPP</span></div>
+      ${Array.from({length:S.photos},(_,i)=>`<div class="photo" style="background:#ECE8E0">${sneaker(84,true)}<span class="src" style="background:#fff;color:var(--ink)">You</span></div>`).join('')}
+    </div>
+    <div class="label">Details <span class="auto">✓ FROM DPP</span></div>
+    <div class="card">
+      <div class="kv"><span>Title</span><span>${PRODUCT.brand} ${PRODUCT.name}</span></div>
+      <div class="kv"><span>Size</span><span>${PRODUCT.size}</span></div>
+      <div class="kv"><span>Colour</span><span>${PRODUCT.colour}</span></div>
+      <div class="kv"><span>Material</span><span>${PRODUCT.material}</span></div>
+      <div class="kv"><span>Bought</span><span>${PRODUCT.bought} · ${dkk(PRODUCT.orig)}</span></div>
+    </div>
+    <div class="label">Condition <span class="auto">✓ FROM CHECK</span></div>
+    <div class="chips">${CONDITIONS.map(c=>`<button class="chip ${S.condition===c?'on':''}" onclick="S.condition='${c}';render()">${c}</button>`).join('')}</div>
+    <div class="label">Price</div>
+    <div class="stepper">
+      <button class="step-btn" onclick="S.price=Math.max(25,S.price-25);render()">−</button>
+      <div class="step-val"><small style="margin:0 6px 0 0">DKK</small>${S.price}</div>
+      <button class="step-btn" onclick="S.price+=25;render()">+</button>
+    </div>
+    <div class="hint" style="text-align:left;margin:8px 4px 0">Worn pairs with a DPP sell for DKK 150–200</div>
+  </div>
+  <div class="footer"><button class="btn green" onclick="publish()">${P().cta}</button></div>`;
+}
+function publish(){ S.published=true; go('s','live'); later(()=>{ S.sold=true; },4500); }
+function S_live(){
+  const sold=S.sold;
+  return `<div class="scroll">
+    <div class="big-icon" style="background:${sold?'var(--greenbg)':'var(--bluebg)'};margin:18px 0 18px">${sold?I.coins('#2F8F5B'):I.check('#3B6FD8')}</div>
+    <div class="h-mid">${sold?`Sold for ${dkk(S.price)}!`:(S.platform==='sellpy'?'On its way to Sellpy':`Listed on ${P().name}`)}</div>
+    <div class="lead">${sold?'A buyer in Odense bought them. Ship them with the label we emailed you, and the DPP moves to the new owner.':(S.platform==='sellpy'?'Sellpy lists them with the DPP details. This is what buyers will see.':'This is what buyers see. The DPP details make the listing more trustworthy.')}</div>
+    <div class="item" style="cursor:default">
+      <div class="img" style="background:#EEF2EC;height:170px">${sneaker(180,true)}</div>
+      ${S.attach?`<span class="dpp-badge">${I.verified('#2F8F5B')} DPP verified</span>`:''}
+      ${sold?'<span class="pill" style="position:absolute;top:10px;right:10px;background:var(--ink);color:#fff">Sold</span>':`<span class="fav">${I.heart('#1C1C1E')}</span>`}
+      <div class="body" style="padding:14px 16px 16px">
+        <div class="p" style="font-size:20px">${dkk(S.price)}</div>
+        <div class="n" style="font-size:15px">${PRODUCT.brand} ${PRODUCT.name}</div>
+        <div class="m" style="font-size:13.5px">${PRODUCT.size} · ${S.condition} · on ${P().name}</div>
+        ${S.attach?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid #F0EDE8;font-size:13.5px;color:var(--muted);line-height:1.5">✓ Authentic ${PRODUCT.brand}<br>✓ Bought new ${PRODUCT.bought} · ${dkk(PRODUCT.orig)}<br>✓ ${PRODUCT.material}</div>`:''}
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="timeline">
+      <div class="tl done"><b>Listing published</b><span>Just now</span></div>
+      <div class="tl ${sold?'done':''}"><b>${sold?'Sold':'Waiting for a buyer…'}</b><span>${sold?'Payout when the buyer confirms delivery':'Buyers can see the DPP details'}</span></div>
+      <div class="tl ${sold?'done':''}"><b>DPP moves to the new owner</b><span>Care tips and history follow the sneakers</span></div>
+    </div></div>
+  </div>
+  <div class="footer"><button class="btn ghost" onclick="go('s','dpp')">Back to passport</button></div>`;
+}
+const SS={dpp:S_dpp,photos:S_photos,checking:S_checking,result:S_result,listing:S_listing,live:S_live};
+draw=()=>SS[S.s]();
+// Opening (or reloading) the phone starts the demo over.
+S=fresh(); render();
+
+</script>
+</body>
+</html>
