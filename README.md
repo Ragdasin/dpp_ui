@@ -16,7 +16,9 @@ Each UI lives in its own folder: `site/uis/ui-03/`
 - `screen-1.html`, `screen-2.html` … are the screens. Each one is a normal HTML page at 393×852
 - `style.css` holds styles shared by all the screens
 
-To add a screen, create `screen-2.html` and add it to `"screens"` in `ui.json`.
+The site shows one phone that starts on the first screen. You click through it yourself, so screens link to each other, e.g. `onclick="location.href='screen-2.html'"`.
+To show all the screens next to each other instead, add `"layout": "side-by-side"` to `ui.json`.
+To show several prototypes with a heading next to each other (e.g. the store's app and the customer's app), use `"prototypes"` in `ui.json`. See `site/uis/ui-02/ui.json`.
 
 **Rule:** only change files in your own UI folder. Then you and Matias never get merge conflicts.
 

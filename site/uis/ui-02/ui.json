@@ -1,5 +1,32 @@
 {
-  "name": "UI 2",
+  "name": "Instant inventory for secondhand stores",
   "author": "",
-  "screens": ["screen-1.html"]
+  "screens": [
+    "screen-1.html",
+    "screen-2.html",
+    "screen-3.html",
+    "screen-4.html",
+    "screen-5.html",
+    "shop-1.html"
+  ],
+  "prototypes": [
+    {
+      "label": "The store's app",
+      "sublabel": "Volunteers at Kors Genbrug Vejle",
+      "screens": [
+        "screen-1.html",
+        "screen-2.html",
+        "screen-3.html",
+        "screen-4.html",
+        "screen-5.html"
+      ]
+    },
+    {
+      "label": "The customer's app",
+      "sublabel": "Kors Genbrug shopping",
+      "screens": [
+        "shop-1.html"
+      ]
+    }
+  ]
 }

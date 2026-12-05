@@ -54,3 +54,6 @@ body[data-mode="preview"] main { padding: 64px 24px 24px; }
   main { padding: 64px 16px 80px; }
   .arrow { top: auto; bottom: 16px; transform: none; }
 }
+.phone .label { text-align: center; margin-bottom: 18px; }
+.phone .label strong { display: block; font-size: 22px; font-weight: 600; }
+.phone .label span { font-size: 16px; color: #999; }

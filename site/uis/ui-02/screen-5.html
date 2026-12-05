@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="scanner remove-mode">
+<div class="app">
+  <div class="camera"></div>
+
+  <div class="status">
+    <span>9:41</span>
+    <span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <div class="topbar">
+    <button class="icon-btn" aria-label="Close" onclick="location.href='screen-1.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <h2>Remove item</h2>
+    <span class="spacer"></span>
+  </div>
+
+  <div class="notice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    <span><b>Sold items don't need to be removed here.</b> They are removed from stock automatically when scanned at the till. Only use this for discarded or damaged items.</span>
+  </div>
+
+  <div class="scan-area">
+    <div class="reticle" id="reticle">
+      <i></i><i></i><i></i><i></i>
+      <div class="scanline"></div>
+      <div class="check"><span>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </span></div>
+    </div>
+    <div class="hint" id="hint">Scan the QR code on the item<br>you want to remove</div>
+  </div>
+
+  <div class="scan-bottom">
+    <button class="sim" id="sim">Simulate scan<small>Demo only</small></button>
+  </div>
+
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet light" id="sheet">
+    <div class="grab"></div>
+    <div class="found" id="found"></div>
+    <div class="sublabel">Why is the item being removed?</div>
+    <div class="reasons" id="reasons">
+      <button class="reason">Discarded</button>
+      <button class="reason">Damaged</button>
+      <button class="reason">Passed on</button>
+      <button class="reason">Other</button>
+    </div>
+    <button class="primary danger" id="confirm" disabled>Choose a reason</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  // The demo "scans" the item that has been in the store the longest.
+  const it = [...ITEMS].sort((a, b) => b.days - a.days)[0];
+  document.getElementById("found").innerHTML = `
+    <div class="thumb" style="background:${it.bg}">${SVG[it.img]}</div>
+    <div><strong>${it.name}</strong>
+      <div class="meta">${it.brand} · ${it.size} · ${it.cond}</div>
+      <div class="meta">In stock for ${it.days} days</div></div>`;
+
+  const sheet = document.getElementById("sheet"), bg = document.getElementById("sheetBg");
+  const confirm = document.getElementById("confirm");
+  const close = () => { sheet.classList.remove("show"); bg.classList.remove("show"); reset(); };
+  function reset() {
+    document.getElementById("reticle").classList.remove("ok");
+    document.getElementById("hint").innerHTML = "Scan the QR code on the item<br>you want to remove";
+  }
+  bg.onclick = close;
+
+  document.getElementById("sim").onclick = () => {
+    document.getElementById("reticle").classList.add("ok");
+    document.getElementById("hint").innerHTML = "Item found";
+    setTimeout(() => { sheet.classList.add("show"); bg.classList.add("show"); }, 600);
+  };
+
+  document.querySelectorAll(".reason").forEach((r) => r.onclick = () => {
+    document.querySelectorAll(".reason").forEach((x) => x.classList.toggle("on", x === r));
+    confirm.disabled = false;
+    confirm.textContent = "Remove from stock";
+  });
+
+  confirm.onclick = () => {
+    const toast = document.getElementById("toast");
+    toast.textContent = `${it.name} has been removed from stock`;
+    toast.classList.add("show");
+    sheet.classList.remove("show"); bg.classList.remove("show");
+    setTimeout(() => { location.href = "screen-1.html"; }, 1500);
+  };
+</script>
+</body>
+</html>

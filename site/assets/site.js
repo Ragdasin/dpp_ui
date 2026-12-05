@@ -24,6 +24,10 @@ async function loadMeta(n) {
     name: meta.name || `UI ${n}`,
     author: meta.author || "",
     screens: meta.screens && meta.screens.length ? meta.screens : ["screen-1.html"],
+    layout: meta.layout || "phone",
+    // Optional: several prototypes side by side, e.g. a staff app and a customer app.
+    // [{ "label": "...", "sublabel": "...", "screens": [...] }]
+    prototypes: Array.isArray(meta.prototypes) ? meta.prototypes : null,
   };
 }
 
@@ -73,18 +77,27 @@ async function renderUI(n, bust) {
   counter.textContent = `${n} / ${UI_COUNT}`;
   document.title = `${meta.name} · DPP UI`;
   const row = el("div", { class: "screens" });
-  meta.screens.forEach((file, i) => {
+  // Default: one phone that starts on the first screen; you click through it yourself.
+  // "layout": "side-by-side" in ui.json shows every screen next to each other instead.
+  // "prototypes" in ui.json shows one labelled phone per prototype.
+  const phones = meta.prototypes
+    ? meta.prototypes.map((p) => ({ file: (p.screens || [])[0] || "screen-1.html", label: p.label, sublabel: p.sublabel }))
+    : (meta.layout === "side-by-side" ? meta.screens : meta.screens.slice(0, 1))
+        .map((file, i, all) => ({ file, caption: all.length > 1 ? `Screen ${i + 1}` : "" }));
+  phones.forEach((p) => {
     const frame = el("iframe", {
-      src: uiDir(n) + file + (bust ? `?v=${bust}` : ""),
-      title: `${meta.name}, screen ${i + 1}`,
+      src: uiDir(n) + p.file + (bust ? `?v=${bust}` : ""),
+      title: p.label || meta.name,
     });
     // Arrow keys still work after clicking inside a screen.
     frame.addEventListener("load", () => {
       try { if (!preview) frame.contentWindow.addEventListener("keydown", onKey); } catch {}
     });
-    row.append(el("figure", { class: "phone" },
-      el("div", { class: "frame" }, frame),
-      el("figcaption", {}, meta.screens.length > 1 ? `Screen ${i + 1}` : "")));
+    const fig = el("figure", { class: "phone" });
+    if (p.label) fig.append(el("div", { class: "label" }, el("strong", {}, p.label), el("span", {}, p.sublabel || "")));
+    fig.append(el("div", { class: "frame" }, frame));
+    if (p.caption !== undefined) fig.append(el("figcaption", {}, p.caption));
+    row.append(fig);
   });
   app.replaceChildren(el("h1", { class: "ui-title" }, meta.name), el("div", { class: "stage" }, row));
   fit();
@@ -114,7 +127,11 @@ if (preview) {
   setInterval(async () => {
     try {
       const v = (await (await fetch(`/__version?ui=${n}`, { cache: "no-store" })).json()).v;
-      if (version !== null && v !== version) renderUI(n, v);
+      if (version !== null && v !== version) {
+        // Reload in place so you stay on the screen you clicked through to.
+        try { app.querySelectorAll("iframe").forEach((f) => f.contentWindow.location.reload()); }
+        catch { renderUI(n, v); }
+      }
       version = v;
     } catch {}
   }, 700);
