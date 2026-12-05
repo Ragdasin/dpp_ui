@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailor · Repair marketplace hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="shared.js"></script>
+<script>
+/* ---------------- Tailor ---------------- */
+function T_header(){ return `<div class="who"><div class="dot"></div><div><b>Skrædderi Nålen</b><span>Repairhub · accepting jobs</span></div></div>`; }
+function T_home(){
+  const job = S.posted ? `<button class="row-card job-new ${S.jobSeen?'':'highlight'}" onclick="S.jobSeen=true;S.toast=false;go('t','job')">
+      <div class="tile" style="background:#E9EEF5">${jeans(34,true)}</div>
+      <div class="txt"><div class="t">${S.damage} · jeans${S.tailorOfferSent?'':'<span class="badge-new">NEW</span>'}</div><div class="s">1.2 km · Aarhus C · ${S.tailorOfferSent?'quote sent':'just now'}</div></div>
+      <span class="chev">${I.chev}</span></button>`
+    : `<div class="empty">No new jobs right now.<br>You\'ll be notified when someone nearby needs a repair.</div>`;
+  return `${S.toast?`<div class="toast" onclick="S.jobSeen=true;S.toast=false;go('t','job')"><div class="tile sm" style="background:var(--greenbg)">${I.needle('#2F8F5B')}</div><div><div class="tt">REPAIRHUB · now</div><div class="tb">New job 1.2 km away: ${S.damage.toLowerCase()} on jeans</div></div></div>`:''}
+  <div class="scroll">
+    ${T_header()}
+    <div class="h-big">New jobs</div>
+    ${job}
+    <div class="label">Your expertise</div>
+    <div class="chips">${['Holes & tears','Zips','Hemming','Denim','Leather'].map(c=>`<span class="chip static-chip">${c}</span>`).join('')}</div>
+    <div class="label">This month</div>
+    <div class="stats">
+      <div class="card stat"><div class="n">23</div><div class="l">Jobs won</div></div>
+      <div class="card stat"><div class="n">4.9</div><div class="l">Avg. rating</div></div>
+    </div>
+  </div>`;
+}
+function T_job(){
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('t','home')">${I.back}</button><span class="ttl">Job</span><span class="pill right" style="background:var(--greenbg);color:var(--green)">${I.scan('#2F8F5B')} DPP</span></div>
+    <div class="h-mid">${S.damage} · jeans</div>
+    <div class="lead">1.2 km away · Aarhus C · posted just now</div>
+    <div class="card" style="display:flex;gap:14px;align-items:center">
+      <div class="thumb" style="width:76px;height:76px">${jeans(52,true)}</div>
+      <div style="font-size:15px;line-height:1.4">“${S.desc}”</div>
+    </div>
+    <div class="label">From the DPP</div>
+    <div class="card">
+      <div class="kv"><span>Product</span><span>Nordvik Denim, Regular Fit</span></div>
+      <div class="kv"><span>Material</span><span>98% cotton, 2% elastane</span></div>
+      <div class="kv"><span>Fabric</span><span>12 oz denim, twill</span></div>
+      <div class="kv"><span>Construction</span><span>Double-stitched seams</span></div>
+      <div class="kv"><span>Spare fabric</span><span>Yes, included</span></div>
+    </div>
+    <div class="note" style="margin-top:14px">${I.info('#2F8F5B')}<div>You know the material up front, so you can quote accurately without seeing the jeans.</div></div>
+  </div>
+  <div class="footer">${S.tailorOfferSent?`<button class="btn ghost" onclick="go('t','sent')">View your quote</button>`:`<button class="btn" onclick="go('t','offer')">Send a quote</button>`}</div>`;
+}
+function T_offer(){
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('t','job')">${I.back}</button><span class="ttl">Your quote</span></div>
+    <div class="h-mid">Your quote</div>
+    <div class="lead">The customer compares price, distance and turnaround.</div>
+    <div class="label" style="margin-top:0">Price</div>
+    <div class="stepper">
+      <button class="step-btn" onclick="S.price=Math.max(49,S.price-10);render()">−</button>
+      <div class="step-val"><small style="margin:0 6px 0 0">DKK</small>${S.price}</div>
+      <button class="step-btn" onclick="S.price+=10;render()">+</button>
+    </div>
+    <div class="label">Ready in</div>
+    <div class="chips">${DAYS.map(d=>`<button class="chip ${S.days===d?'on':''}" onclick="S.days='${d}';render()">${d}</button>`).join('')}</div>
+    <div class="label">Message to the customer</div>
+    <textarea rows="3">I'll patch it from the inside with the spare fabric, so it's barely visible.</textarea>
+  </div>
+  <div class="footer"><button class="btn green" onclick="sendOffer()">Send quote</button></div>`;
+}
+function T_sent(){
+  let icon=I.send('#3B6FD8'), bg='var(--bluebg)', h='Quote sent', lead=`The customer has ${S.offers.length} quotes to choose from. You\'ll be notified when they decide.`;
+  if(S.chosen==='naalen'){ icon=I.check('#2F8F5B'); bg='var(--greenbg)'; h='You got the job!'; lead='The customer chose your quote and will drop the jeans off at your shop.'; }
+  else if(S.chosen){ icon=I.x('#D2513C'); bg='var(--redbg)'; h='The customer chose another quote'; lead='No worries: new jobs nearby will show up here.'; }
+  return `<div class="scroll">
+    <div class="big-icon" style="background:${bg}">${icon}</div>
+    <div class="h-mid">${h}</div>
+    <div class="lead">${lead}</div>
+    <div class="card">
+      <div class="kv"><span>Job</span><span>${S.damage} · jeans</span></div>
+      <div class="kv"><span>Your quote</span><span>DKK ${S.price}</span></div>
+      <div class="kv"><span>Ready in</span><span>${S.days}</span></div>
+      <div class="kv"><span>Status</span><span>${S.chosen==='naalen'?'Accepted':S.chosen?'Declined':'Waiting for customer'}</span></div>
+    </div>
+    ${S.chosen==='naalen'?`<div class="note" style="margin-top:14px">${I.info('#2F8F5B')}<div>When you're done, the repair is logged in the jeans' DPP.</div></div>`:''}
+  </div>
+  <div class="footer"><button class="btn ghost" onclick="go('t','home')">Back to jobs</button></div>`;
+}
+
+function sendOffer(){
+  S.tailorOfferSent=true;
+  S.offers=S.offers.filter(o=>o.id!=='naalen');
+  S.offers.push({...TAILOR, price:S.price, days:S.days});
+  go('t','sent');
+}
+const TS={home:T_home,job:T_job,offer:T_offer,sent:T_sent};
+draw=()=>TS[S.t]();
+S=load(); paint();
+
+</script>
+</body>
+</html>

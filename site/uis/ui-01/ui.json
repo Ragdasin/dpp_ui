@@ -1,5 +1,17 @@
 {
-  "name": "UI 1",
-  "author": "",
-  "screens": ["screen-1.html"]
+  "name": "Repair marketplace hub",
+  "author": "Matias",
+  "screens": ["consumer.html", "tailor.html"],
+  "prototypes": [
+    {
+      "label": "The consumer's DPP",
+      "sublabel": "Torn jeans · posts a job from Care & repair",
+      "screens": ["consumer.html"]
+    },
+    {
+      "label": "The tailor's app",
+      "sublabel": "Skrædderi Nålen on Repairhub",
+      "screens": ["tailor.html"]
+    }
+  ]
 }

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consumer · Repair marketplace hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="shared.js"></script>
+<script>
+/* ---------------- Consumer ---------------- */
+function C_dpp(){
+  return `<div class="scroll">
+    <div class="who"><div class="dot"></div><div><b>Digital Product Passport</b><span>Scanned from the label QR code</span></div></div>
+    <div class="hero">
+      <div class="hero-img">${jeans(96)}</div>
+      <div class="hero-body">
+        <div class="brand">Nordvik Denim</div>
+        <div class="pname">Regular Fit Jeans</div>
+        <div class="facts"><span class="fact">98% organic cotton</span><span class="fact">Made in Portugal</span></div>
+      </div>
+    </div>
+    <div class="row-card static"><div class="tile" style="background:var(--purplebg)">${I.layers('#6A5ACD')}</div><div class="txt"><div class="t">Materials</div><div class="s">Cotton, elastane, metal buttons</div></div><span class="chev">${I.chev}</span></div>
+    <div class="row-card static"><div class="tile" style="background:var(--bluebg)">${I.pin('#3B6FD8')}</div><div class="txt"><div class="t">Origin</div><div class="s">From field to store</div></div><span class="chev">${I.chev}</span></div>
+    <div class="row-card static"><div class="tile" style="background:var(--amberbg)">${I.leaf('#B9801A')}</div><div class="txt"><div class="t">Carbon footprint</div><div class="s">11.2 kg CO₂e</div></div><span class="chev">${I.chev}</span></div>
+    <button class="row-card cta" onclick="go('c','care')">
+      <div class="tile" style="background:var(--greenbg)">${I.needle('#2F8F5B')}</div>
+      <div class="txt"><div class="t">Care &amp; repair</div><div class="s">${S.repaired?'1 repair logged':'Washing, repairs and spare parts'}</div></div>
+      <span class="chev">${I.chev}</span>
+    </button>
+  </div>`;
+}
+function C_care(){
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('c','dpp')">${I.back}</button><span class="ttl">Care &amp; repair</span></div>
+    <div class="h-big">Keep them<br>going longer</div>
+    <div class="label" style="margin-top:0">From the manufacturer</div>
+    <div class="card">
+      <div class="kv"><span>Washing</span><span>30° · inside out</span></div>
+      <div class="kv"><span>Seams</span><span>Double-stitched</span></div>
+      <div class="kv"><span>Zip</span><span>YKK no. 5, replaceable</span></div>
+      <div class="kv"><span>Spare fabric</span><span>Patch in the pocket</span></div>
+    </div>
+    ${S.repaired?`<div class="label">History</div><div class="card"><div class="timeline">
+      <div class="tl done"><b>Repair booked: tear on knee</b><span>${chosenOffer().name} · DKK ${chosenOffer().price}</span></div>
+      <div class="tl done"><b>Bought new</b><span>March 2025</span></div></div></div>`:''}
+    <div class="label">Something torn?</div>
+    <button class="row-card highlight" onclick="go('c','describe')">
+      <div class="tile" style="background:var(--greenbg)">${I.hammer('#2F8F5B')}</div>
+      <div class="txt"><div class="t">Get it repaired</div><div class="s">Quotes from tailors nearby</div></div>
+      <span class="chev">${I.chev}</span>
+    </button>
+    <div class="row-card static"><div class="tile" style="background:var(--purplebg)">${I.layers('#6A5ACD')}</div><div class="txt"><div class="t">Order spare parts</div><div class="s">Buttons, zips, rivets</div></div><span class="chev">${I.chev}</span></div>
+  </div>`;
+}
+function C_describe(){
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('c','care')">${I.back}</button><span class="ttl">New repair job</span></div>
+    <div class="h-mid">What needs fixing?</div>
+    <div class="lead">Describe the damage. Tailors see the materials and construction from the passport.</div>
+    <div class="chips">${DAMAGES.map(d=>`<button class="chip ${S.damage===d?'on':''}" onclick="S.damage='${d}';render()">${d}</button>`).join('')}</div>
+    <div class="label">Photo of the damage</div>
+    ${S.photo?`<div class="photo-done"><div class="thumb">${jeans(46,true)}</div><div style="flex:1"><div style="font-weight:600;font-size:15px">IMG_2214.jpg</div><div style="font-size:13.5px;color:var(--muted)">Left knee</div></div><span style="color:var(--green)">${I.checkSm('#2F8F5B')}</span></div>`
+      :`<button class="photo-add" onclick="S.photo=true;render()"><div class="tile sm" style="background:var(--card)">${I.camera('#8A857F')}</div>Take a photo</button>`}
+    <div class="label">Description</div>
+    <textarea rows="3" oninput="S.desc=this.value">${S.desc}</textarea>
+    <div class="label">Shared automatically from the DPP</div>
+    <div class="note">${I.info('#2F8F5B')}<div>98% cotton / 2% elastane · 12 oz denim · double-stitched seams · spare fabric included</div></div>
+  </div>
+  <div class="footer"><button class="btn green" ${S.photo?'':'disabled'} onclick="postJob()">Post repair job</button>${S.photo?'':'<div class="hint">Add a photo to continue</div>'}</div>`;
+}
+function C_offers(){
+  const list=[...S.offers].sort((a,b)=>a.price-b.price);
+  const min=list.length?list[0].price:null;
+  const nearest=list.length?list.reduce((a,b)=>parseFloat(a.dist)<=parseFloat(b.dist)?a:b).id:null;
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('c','care')">${I.back}</button><span class="ttl">Quotes</span></div>
+    <div class="h-mid">${list.length?`${list.length} quote${list.length>1?'s':''} for your repair`:'Your job is posted'}</div>
+    <div class="lead">${S.damage} · Regular Fit Jeans<br>Sent to 6 tailors near Aarhus C</div>
+    ${list.map(o=>`<button class="offer" onclick="choose('${o.id}')">
+      <div class="offer-top"><div class="avatar" style="background:${o.color};color:${o.fg}">${o.init}</div>
+        <div><div class="name">${o.name}</div><div class="meta"><span>${I.star} ${o.rating}</span><span>${o.dist}</span><span>${o.days}</span></div></div>
+        <div class="price">DKK ${o.price}<small>incl. VAT</small></div></div>
+      ${(o.price===min||o.id===nearest)?`<div class="offer-tags">${o.price===min?'<span class="pill" style="background:var(--greenbg);color:var(--green)">Cheapest</span>':''}${o.id===nearest?'<span class="pill" style="background:var(--bluebg);color:var(--blue)">Nearest</span>':''}</div>`:''}
+    </button>`).join('')}
+    ${list.length<3?`<div class="waiting"><div class="spinner"></div>${list.length?'Waiting for more quotes…':'Tailors are looking at your job…'}</div>`:''}
+  </div>`;
+}
+function C_booked(){
+  const o=chosenOffer();
+  return `<div class="scroll">
+    <div class="big-icon" style="background:var(--greenbg)">${I.check('#2F8F5B')}</div>
+    <div class="h-mid">Repair booked</div>
+    <div class="lead">${o.name} has been notified and is expecting your jeans.</div>
+    <div class="card">
+      <div class="kv"><span>Price</span><span>DKK ${o.price}</span></div>
+      <div class="kv"><span>Ready in</span><span>${o.days}</span></div>
+      <div class="kv"><span>Distance</span><span>${o.dist}</span></div>
+      <div class="kv"><span>Drop-off</span><span>${o.id==='naalen'?'Nørregade 18, Aarhus C':'See address in app'}</span></div>
+    </div>
+    <div class="label">Next steps</div>
+    <div class="card"><div class="timeline">
+      <div class="tl done"><b>Quote accepted</b><span>Just now</span></div>
+      <div class="tl"><b>Drop off the jeans</b><span>Bring the spare patch from the pocket</span></div>
+      <div class="tl"><b>The repair is saved in the DPP</b><span>Longer life and better resale value</span></div>
+    </div></div>
+  </div>
+  <div class="footer"><button class="btn" onclick="S.repaired=true;go('c','dpp')">Back to passport</button></div>`;
+}
+
+function postJob(){
+  S.posted=true; go('c','offers');
+  later(()=>{S.toast=true;},900);
+  later(()=>{S.toast=false;},5200);
+  OTHERS.forEach(o=>later(()=>{S.offers.push({...o});},o.delay));
+}
+function choose(id){ S.chosen=id; go('c','booked'); }
+function chosenOffer(){ return S.offers.find(o=>o.id===S.chosen) || {...TAILOR,price:S.price,days:S.days}; }
+
+const CS={dpp:C_dpp,care:C_care,describe:C_describe,offers:C_offers,booked:C_booked};
+draw=()=>CS[S.c]();
+// Opening (or reloading) the consumer phone starts the demo over, for both phones.
+S=fresh(); render();
+
+</script>
+</body>
+</html>
