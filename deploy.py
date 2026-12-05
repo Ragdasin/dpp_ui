@@ -8,7 +8,9 @@ Runs automatically from GitHub Actions on every push to main.
 Without PA_API_TOKEN it skips (exit 0), so pushes never fail before hosting is set up.
 """
 import os
+import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -24,17 +26,26 @@ TOKEN = os.environ.get("PA_API_TOKEN", "").strip()
 
 
 def call(method, path, body=None, content_type=None, ok_codes=(200, 201, 204)):
-    req = urllib.request.Request(API + path, data=body, method=method)
-    req.add_header("Authorization", f"Token {TOKEN}")
-    if content_type:
-        req.add_header("Content-Type", content_type)
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return r.status, r.read().decode(errors="replace")
-    except urllib.error.HTTPError as e:
-        if e.code in ok_codes:
-            return e.code, ""
-        raise SystemExit(f"{method} {path} failed: {e.code} {e.read().decode(errors='replace')[:300]}")
+    for attempt in range(6):
+        req = urllib.request.Request(API + path, data=body, method=method)
+        req.add_header("Authorization", f"Token {TOKEN}")
+        if content_type:
+            req.add_header("Content-Type", content_type)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.status, r.read().decode(errors="replace")
+        except urllib.error.HTTPError as e:
+            text = e.read().decode(errors="replace")
+            if e.code == 429 and attempt < 5:
+                # PythonAnywhere rate limit: wait as long as it asks, then retry.
+                m = re.search(r"(\d+) seconds", text)
+                wait = int(m.group(1)) + 2 if m else 30
+                print(f"rate limited, waiting {wait}s …")
+                time.sleep(wait)
+                continue
+            if e.code in ok_codes:
+                return e.code, ""
+            raise SystemExit(f"{method} {path} failed: {e.code} {text[:300]}")
 
 
 def upload(remote_path, content):
