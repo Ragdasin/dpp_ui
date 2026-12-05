@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Procurement portal · Aarhus Municipality</title>
+<style>
+  :root{--bg:#F4F2EE;--card:#fff;--ink:#1C1C1E;--muted:#8A857F;--line:#E7E3DC;--green:#2F8F5B;--greenbg:#E4F2E9;--red:#D2513C;--redbg:#FBE6E1;--amber:#B9801A;--amberbg:#FBF1DC;--blue:#3B6FD8;--bluebg:#E6EEFB;--purple:#6A5ACD;--purplebg:#ECE9F8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14.5px}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+  #app{height:100%;display:flex;flex-direction:column}
+  .top{height:64px;flex:none;display:flex;align-items:center;gap:28px;padding:0 36px;background:#fff;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:16px}
+  .brand i{width:32px;height:32px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
+  .brand small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+  .nav{display:flex;gap:22px;margin-left:24px;color:var(--muted);font-weight:500}
+  .nav b{color:var(--ink);font-weight:600}
+  .user{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13.5px}
+  .user span{display:block;color:var(--muted);font-size:12px}
+  .av{width:34px;height:34px;border-radius:50%;background:var(--amberbg);color:var(--amber);display:grid;place-items:center;font-weight:700}
+  .main{flex:1;overflow-y:auto;padding:28px 40px 36px}
+  h1{font-size:28px;font-weight:700;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin-top:4px}
+  .crumb{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .crumb button{color:var(--muted)}
+  .crumb button:hover{color:var(--ink)}
+  .card{background:var(--card);border-radius:20px;padding:20px 22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px -12px rgba(0,0,0,.12)}
+  .label{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+  .btn{display:inline-block;text-align:center;font-size:15px;font-weight:600;padding:13px 22px;border-radius:14px;background:var(--ink);color:#fff}
+  .btn.green{background:var(--green)}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.wide{display:block;width:100%}
+
+  /* requests */
+  .grid{display:grid;grid-template-columns:1fr 330px;gap:22px;margin-top:24px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 12px 10px}
+  td{padding:14px 12px;border-top:1px solid #F0EDE8;vertical-align:middle}
+  tr.go{cursor:pointer;transition:background .15s}
+  tr.go:hover td{background:#FAF8F4}
+  tr.go td:first-child{border-radius:12px 0 0 12px} tr.go td:last-child{border-radius:0 12px 12px 0}
+  tr.off{opacity:.45}
+  .req{display:flex;align-items:center;gap:12px;font-weight:600}
+  .req small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+  .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none}
+  .meter{height:8px;border-radius:4px;background:#ECE8E1;overflow:hidden;margin:12px 0 8px}
+  .meter i{display:block;height:100%;background:var(--green);border-radius:4px}
+  .big{font-size:26px;font-weight:700;letter-spacing:-.02em}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* compare */
+  .cmpgrid{display:grid;grid-template-columns:1fr 380px;gap:22px;margin-top:20px;align-items:start}
+  .ctable{display:grid;grid-template-columns:170px 1fr 1fr}
+  .ctable>div{padding:12px 14px;border-top:1px solid #F0EDE8}
+  .ctable .h{border-top:0;padding-top:0}
+  .ctable .k{color:var(--muted);font-size:13.5px}
+  .ctable .k small{display:block;font-size:11px;color:var(--green);font-weight:600;margin-top:1px}
+  .best{color:var(--green);font-weight:600} .worst{color:var(--red)}
+  .prod{width:100%;border-radius:16px;border:2px solid var(--line);overflow:hidden;position:relative;transition:border-color .15s}
+  .prod:hover{border-color:#cfc9c0}
+  .prod.on{border-color:var(--ink)}
+  .prod .im{height:120px;display:grid;place-items:center}
+  .prod .bd{padding:10px 12px 12px;display:flex;justify-content:space-between;align-items:flex-end}
+  .prod .nm{font-weight:700;font-size:15.5px}
+  .prod .sp{font-size:12.5px;color:var(--muted)}
+  .prod .pr{font-weight:600;font-size:15px}
+  .gr{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:19px}
+  .radio{position:absolute;top:12px;left:12px;width:20px;height:20px;border-radius:50%;border:2px solid #CFC9C0;background:#fff}
+  .prod.on .radio{border-color:var(--ink)}
+  .prod.on .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
+  .stepper{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:14px;padding:8px}
+  .step-btn{width:40px;height:40px;border-radius:11px;background:#fff;display:grid;place-items:center;font-size:22px;text-align:center}
+  .step-val{font-size:22px;font-weight:700}
+  .step-val small{font-size:14px;color:var(--muted);font-weight:500;margin-left:4px}
+  .bars{margin-top:14px}
+  .bars .t{font-weight:600;font-size:14px;margin:16px 0 6px}
+  .brow{display:grid;grid-template-columns:86px 1fr 86px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
+  .brow .bar{height:10px;border-radius:5px;background:#ECE8E1;overflow:hidden}
+  .brow .bar i{display:block;height:100%;border-radius:5px}
+  .brow span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+  .note{display:flex;gap:10px;font-size:13.5px;line-height:1.4;padding:12px 14px;border-radius:14px;background:var(--greenbg);color:#1F5E3C;margin-top:16px}
+  .flag{display:flex;gap:9px;align-items:center;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:500;margin-top:8px}
+
+  /* sent */
+  .center{max-width:560px;margin:30px auto 0}
+  .big-icon{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;margin-bottom:18px}
+  .timeline{position:relative;padding-left:22px;margin-top:6px}
+  .timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl{position:relative;padding-bottom:16px}
+  .tl:last-child{padding-bottom:0}
+  .tl::before{content:"";position:absolute;left:-22px;top:4px;width:12px;height:12px;border-radius:50%;background:#D6D0C7;border:2px solid #fff}
+  .tl.done::before{background:var(--green)}
+  .tl b{display:block;font-weight:600}
+  .tl span{color:var(--muted);font-size:13px}
+  .kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0EDE8}
+  .kv:last-child{border-bottom:0}
+  .kv span:first-child{color:var(--muted)}
+  .kv span:last-child{font-weight:500}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="shared.js"></script>
+<script>
+const A=CHAIRS[0], B=CHAIRS[1], C=()=>CHAIRS.find(c=>c.id===S.choice);
+const svg=(p,c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const chairI=c=>svg('<path d="M7 3v9M17 3v9M7 5h10M5 12h14l-1 3H6zM7 15l-1 6M17 15l1 6"/>',c);
+const paperI=c=>svg('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>',c);
+const shirtI=c=>svg('<path d="M8 3l4 2 4-2 5 4-3 3-2-1v12H8V9l-2 1-3-3z"/>',c);
+const okI=c=>svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>',c,18);
+const warnI=c=>svg('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.3"/>',c,18);
+const infoI=c=>svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>',c,18);
+const M=v=>'DKK '+(v/1e6).toFixed(2)+'M';
+
+function header(){
+  return `<header class="top">
+    <div class="brand"><i>A</i><div>${ORG.name}<small>Procurement portal</small></div></div>
+    <nav class="nav"><b>Requests</b><span>Framework agreements</span><span>Suppliers</span><span>Climate report</span></nav>
+    <div class="user"><div style="text-align:right">Buyer<span>${ORG.team}</span></div><div class="av">${svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.4-7 8-7s7 2.5 8 7"/>','#B9801A',18)}</div></div>
+  </header>`;
+}
+function V_requests(){
+  return `<main class="main">
+    <h1>Good morning</h1><div class="sub">3 open requests from departments</div>
+    <div class="grid">
+      <div class="card">
+        <table>
+          <tr><th>Request</th><th>From</th><th>Quantity</th><th>Due</th><th>Status</th></tr>
+          <tr class="go" onclick="go('s','compare')">
+            <td><div class="req"><div class="ic" style="background:var(--amberbg)">${chairI('#B9801A')}</div><div>Meeting room chairs<small>New meeting rooms at city hall</small></div></div></td>
+            <td>Facilities</td><td>${fmt(S.qty)}</td><td>15 Jan</td><td><span class="pill" style="background:var(--amberbg);color:var(--amber)">Compare offers</span></td></tr>
+          <tr class="off"><td><div class="req"><div class="ic" style="background:var(--bluebg)">${paperI('#3B6FD8')}</div><div>Office paper<small>Yearly framework agreement</small></div></div></td>
+            <td>All departments</td><td>4,000 reams</td><td>1 Feb</td><td><span class="pill" style="background:#EEEAE4;color:#5E5953">Draft</span></td></tr>
+          <tr class="off"><td><div class="req"><div class="ic" style="background:var(--purplebg)">${shirtI('#6A5ACD')}</div><div>Work clothing<small>Park and road staff</small></div></div></td>
+            <td>Technical services</td><td>320 sets</td><td>1 Mar</td><td><span class="pill" style="background:#EEEAE4;color:#5E5953">Draft</span></td></tr>
+        </table>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card"><div class="label">Furniture budget 2027</div><div class="big">DKK 1.2M <span class="muted" style="font-size:14px;font-weight:500">left</span></div>
+          <div class="meter"><i style="width:60%"></i></div><div class="muted">DKK 1.8M of 3M spent</div></div>
+        <div class="card"><div class="label">Climate goal</div><div class="big">−18% <span class="muted" style="font-size:14px;font-weight:500">CO₂ so far</span></div>
+          <div class="meter"><i style="width:60%"></i></div><div class="muted">${ORG.goal}</div></div>
+        <div class="note" style="margin-top:0">${infoI('#2F8F5B')}<div>84% of products on our framework agreements now have a DPP, so we can compare more than price.</div></div>
+      </div>
+    </div>
+  </main>`;
+}
+function better(a,b,low=true){ return low?[a<b?'best':a>b?'worst':'',b<a?'best':b>a?'worst':'']:[a>b?'best':a<b?'worst':'',b>a?'best':b<a?'worst':'']; }
+function V_compare(){
+  const q=S.qty, c=C(), fits=c.price*q<=ORG.budget, goal=c.id==='b', diff=(A.life20cost-B.life20cost)*q;
+  const prod=x=>`<button class="prod ${S.choice===x.id?'on':''}" onclick="S.choice='${x.id}';render()">
+      <div class="im" style="background:${x.bg}">${x.art(100)}</div><span class="radio"></span>
+      <span class="gr" style="background:${x.gradeBg};color:${x.gradeFg}">${x.grade}</span>
+      <div class="bd"><div><div class="nm">${x.name}</div><div class="sp">${x.supplier}</div></div><div class="pr">DKK ${fmt(x.price)}</div></div></button>`;
+  const r=(k,a,b,cls)=>`<div class="k">${k}<small>From DPP</small></div><div class="${cls[0]}">${a}</div><div class="${cls[1]}">${b}</div>`;
+  const bar=(t,a,b,f)=>{const m=Math.max(a,b);return `<div class="t">${t}</div>
+    <div class="brow"><span>${A.name}</span><div class="bar"><i style="width:${a/m*100}%;background:#D9A090"></i></div><span>${f(a)}</span></div>
+    <div class="brow"><span>${B.name}</span><div class="bar"><i style="width:${b/m*100}%;background:var(--green)"></i></div><span>${f(b)}</span></div>`;};
+  return `<main class="main">
+    <div class="crumb"><button onclick="go('s','requests')">Requests</button> / Meeting room chairs</div>
+    <h1>Chairs for city hall meeting rooms</h1><div class="sub">Two offers on the framework agreement, compared with their DPP data</div>
+    <div class="cmpgrid">
+      <div class="card">
+        <div class="ctable">
+          <div class="h"></div><div class="h">${prod(A)}</div><div class="h">${prod(B)}</div>
+          ${r('DPP score','<b style="color:var(--red)">D</b> · poor','<b style="color:var(--green)">A</b> · excellent',['',''])}
+          ${r('Lifetime',A.life+' years',B.life+' years',better(A.life,B.life,false))}
+          ${r('Price per year of use','DKK '+fmt(A.price/A.life),'DKK '+fmt(B.price/B.life),better(A.price/A.life,B.price/B.life))}
+          ${r('Recycled content',A.recycled+'%',B.recycled+'%',better(A.recycled,B.recycled,false))}
+          ${r('CO₂ per chair',A.co2+' kg',B.co2+' kg',better(A.co2,B.co2))}
+          ${r('Repair',A.repair,B.repair,['worst','best'])}
+          ${r('Material',A.material,B.material,['',''])}
+        </div>
+      </div>
+      <div class="card">
+        <div class="label">20-year total</div>
+        <div class="stepper"><button class="step-btn" onclick="S.qty=Math.max(100,S.qty-100);render()">−</button>
+          <div class="step-val">${fmt(q)}<small>chairs</small></div><button class="step-btn" onclick="S.qty+=100;render()">+</button></div>
+        <div class="bars">
+          ${bar('Price today',A.price*q,B.price*q,M)}
+          ${bar('Total cost over 20 years',A.life20cost*q,B.life20cost*q,M)}
+          ${bar('CO₂ over 20 years',A.life20co2*q,B.life20co2*q,tons)}
+        </div>
+        <div class="note">${infoI('#2F8F5B')}<div>${A.name} is cheaper today, but costs DKK ${fmt(diff)} more over 20 years, because it has to be bought four times.</div></div>
+        <div class="flag" style="background:${fits?'var(--greenbg)':'var(--redbg)'};color:${fits?'#1F5E3C':'#9A3A2A'}">${fits?okI('#2F8F5B'):warnI('#D2513C')}${fits?'Fits':'Over'} the furniture budget (DKK ${fmt(c.price*q)} of ${fmt(ORG.budget)})</div>
+        <div class="flag" style="background:${goal?'var(--greenbg)':'var(--redbg)'};color:${goal?'#1F5E3C':'#9A3A2A'}">${goal?okI('#2F8F5B'):warnI('#D2513C')}${goal?'Supports':'Works against'} the climate goal</div>
+        <button class="btn green wide" style="margin-top:16px" ${fits?'':'disabled'} onclick="send()">Send ${c.name} for approval</button>
+      </div>
+    </div>
+  </main>`;
+}
+function send(){ S.ordered=false; go('s','sent'); later(()=>{ S.ordered=true; },2600); }
+function V_sent(){
+  const q=S.qty, c=C(), done=S.ordered;
+  return `<main class="main">
+    <div class="crumb"><button onclick="go('s','requests')">Requests</button> / Meeting room chairs</div>
+    <div class="center card" style="padding:30px 32px">
+      <div class="big-icon" style="background:${done?'var(--greenbg)':'var(--bluebg)'}">${done?svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>','#2F8F5B',36):svg('<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>','#3B6FD8',36)}</div>
+      <h1>${done?'Order placed':'Sent for approval'}</h1>
+      <div class="sub" style="margin-bottom:18px">${done?`${c.supplier} has received the order for ${fmt(q)} ${c.name} chairs.`:'The head of procurement gets the DPP comparison and the 20-year total with the request.'}</div>
+      <div class="kv"><span>Product</span><span>${c.name} · ${c.supplier}</span></div>
+      <div class="kv"><span>Total</span><span>DKK ${fmt(c.price*q)}</span></div>
+      <div class="kv"><span>CO₂ over 20 years</span><span>${tons(c.life20co2*q)}</span></div>
+      <div class="label" style="margin-top:20px">Status</div>
+      <div class="timeline">
+        <div class="tl done"><b>Request sent</b><span>With DPP comparison attached</span></div>
+        <div class="tl ${done?'done':''}"><b>${done?'Approved by Head of Procurement':'Waiting for approval…'}</b><span>${done?'Just now':'Usually within a day'}</span></div>
+        <div class="tl ${done?'done':''}"><b>Order placed with ${c.supplier}</b><span>Delivery in 6 weeks</span></div>
+        <div class="tl"><b>${fmt(q)} DPPs added to the asset register</b><span>They feed the yearly climate report</span></div>
+      </div>
+      <button class="btn ghost" style="margin-top:22px" onclick="go('s','requests')">Back to requests</button>
+    </div>
+  </main>`;
+}
+const VS={requests:V_requests,compare:V_compare,sent:V_sent};
+// A website has no phone status bar: paint the header and the current view.
+function paint(){
+  const app=document.getElementById('app');
+  const m=app.querySelector('.main'), top=m?m.scrollTop:0;
+  app.innerHTML=header()+VS[S.s]();
+  const n=app.querySelector('.main'); if(n) n.scrollTop=top;
+}
+function go(side, screen){ S[side]=screen; render(); const m=document.querySelector('.main'); if(m) m.scrollTop=0; }
+// Opening (or reloading) the page starts the demo over.
+S=fresh(); S.s='requests'; render();
+</script>
+</body>
+</html>

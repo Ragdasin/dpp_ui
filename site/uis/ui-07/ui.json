@@ -1,5 +1,15 @@
 {
-  "name": "UI 7",
-  "author": "",
-  "screens": ["screen-1.html"]
+  "name": "Informed procurement for large organizations",
+  "author": "Matias",
+  "screens": ["web.html"],
+  "prototypes": [
+    {
+      "label": "The procurement website",
+      "sublabel": "A municipal buyer compares chairs with DPP data",
+      "frame": "screen",
+      "width": 1280,
+      "height": 820,
+      "screens": ["web.html"]
+    }
+  ]
 }
