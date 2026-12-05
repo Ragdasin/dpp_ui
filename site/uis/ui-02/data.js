@@ -16,7 +16,7 @@ const SVG = {
 
 // days = days since the item was added to the store's inventory.
 const ITEMS = [
-  { name: "Basic T-shirt",     brand: "Nordlys Basics", price: 40,  gender: "Men",  size: "M",     type: "Tops",  cond: "Very good", year: 2022, days: 0,  img: "tshirt",   bg: "#e6ebf3" },
+  { name: "Basic T-shirt", needsScan: true,     brand: "Nordlys Basics", price: 40,  gender: "Men",  size: "M",     type: "Tops",  cond: "Very good", year: 2022, days: 0,  img: "tshirt",   bg: "#e6ebf3" },
   { name: "Denim shorts",      brand: "Fjord Denim",    price: 50,  gender: "Women",   size: "S",     type: "Trousers",    cond: "Good",       year: 2022, days: 1,  img: "shorts",   bg: "#e4ebf4" },
   { name: "Summer dress",       brand: "Lilje",          price: 120, gender: "Women",   size: "S",     type: "Dresses",    cond: "Like new",    year: 2023, days: 3,  img: "dress",    bg: "#f3e6e6" },
   { name: "Rain jacket",         brand: "Vestkyst",       price: 180, gender: "Unisex", size: "M",     type: "Jackets",    cond: "Like new",    year: 2023, days: 8,  img: "raincoat", bg: "#e2efed" },
@@ -27,3 +27,22 @@ const ITEMS = [
   { name: "Pleated skirt", brand: "Lilje",         price: 80,  gender: "Women",   size: "M",     type: "Skirts", cond: "Very good", year: 2022, days: 67, img: "skirt",    bg: "#f5ecda" },
   { name: "Knitted sweater",  brand: "Nordlys Basics", price: 60,  gender: "Unisex", size: "M",     type: "Tops",  cond: "Worn",     year: 2021, days: 94, img: "sweater",  bg: "#e8eee6" },
 ];
+
+// The T-shirt is the one the volunteer scans in the demo. It only shows up in the
+// register and in the customer's shop after "Add to stock" in the store's app.
+// The state lives on the page that holds both phones, so reloading the page resets the demo.
+const STOCK = (() => {
+  try { return (window.top.__ui2Stock = window.top.__ui2Stock || { added: false }); }
+  catch { return { added: false }; }
+})();
+// The condition the volunteer picked is the one the customer sees.
+const inStock = () => ITEMS.filter((it) => !it.needsScan || STOCK.added)
+  .map((it) => (it.needsScan && STOCK.cond ? { ...it, cond: STOCK.cond } : it));
+function addScannedItem(cond) {
+  STOCK.added = true;
+  if (cond) STOCK.cond = cond;
+  try { window.top.dispatchEvent(new Event("ui2-stock-changed")); } catch {}
+}
+function onStockChange(fn) {
+  try { window.top.addEventListener("ui2-stock-changed", fn); } catch {}
+}

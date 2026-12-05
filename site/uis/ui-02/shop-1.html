@@ -81,12 +81,12 @@
   }
 
   function renderGrid() {
-    const list = ITEMS.filter((it) => FILTERS.every((f) => !active[f.key] || it[f.key] === active[f.key]));
+    const list = inStock().filter((it) => FILTERS.every((f) => !active[f.key] || it[f.key] === active[f.key]));
     document.getElementById("count").textContent = `${list.length} ${list.length === 1 ? "item" : "items"}`;
     document.getElementById("grid").innerHTML = list.length
       ? list.map((it) => `
-        <div class="card">
-          <div class="img" style="background:${it.bg}">${SVG[it.img]}<span class="heart">${heart}</span></div>
+        <div class="card${it.needsScan ? " new" : ""}">
+          <div class="img" style="background:${it.bg}">${SVG[it.img]}${it.needsScan ? '<span class="new-tag">Just in</span>' : ""}<span class="heart">${heart}</span></div>
           <div class="body">
             <div class="price">DKK ${it.price}</div>
             <div class="name">${it.name}</div>
@@ -140,6 +140,8 @@
 
   renderFilters();
   renderGrid();
+  // When the volunteer adds the scanned T-shirt in the store's app, it appears here.
+  onStockChange(() => { renderGrid(); document.querySelector(".scroll").scrollTo({ top: 0, behavior: "smooth" }); });
 </script>
 </body>
 </html>

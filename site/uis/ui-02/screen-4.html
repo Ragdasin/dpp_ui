@@ -45,7 +45,7 @@
 <script src="data.js"></script>
 <script>
   // Render the register from the shared demo database, oldest first.
-  document.getElementById("items").innerHTML = [...ITEMS].sort((a, b) => b.days - a.days).map((it) => {
+  document.getElementById("items").innerHTML = inStock().sort((a, b) => b.days - a.days).map((it) => {
     const age = it.days >= 60 ? "old" : it.days >= 30 ? "mid" : "";
     const when = it.days === 0 ? "<b>Today</b><span>added</span>"
       : `<b>${it.days}</b><span>${it.days === 1 ? "day ago" : "days ago"}</span>`;
@@ -60,7 +60,7 @@
         <div class="age ${age}">${when}</div>
       </div>`;
   }).join("");
-  document.getElementById("count").textContent = `${ITEMS.length} items in stock`;
+  document.getElementById("count").textContent = `${inStock().length} items in stock`;
 
   const OPEN = -88;
   const rows = [];

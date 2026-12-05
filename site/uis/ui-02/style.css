@@ -294,3 +294,10 @@ body {
 .reason.on { background: #1c1c1c; border-color: #1c1c1c; color: #fff; }
 .primary.danger { background: #d0503c; }
 .sheet .sublabel { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8a857c; }
+/* The freshly scanned item appearing in the customer's shop */
+.card.new { animation: pop-in .6s ease both; box-shadow: 0 0 0 2px #2f8f5b; }
+@keyframes pop-in { from { opacity: 0; transform: scale(.9); } }
+.new-tag {
+  position: absolute; top: 8px; left: 8px; padding: 4px 8px; border-radius: 99px;
+  background: #2f8f5b; color: #fff; font-size: 11px; font-weight: 700;
+}

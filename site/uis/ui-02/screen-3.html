@@ -68,6 +68,7 @@
   </div>
 </div>
 
+<script src="data.js"></script>
 <script>
   const save = document.getElementById("save");
   const conds = document.querySelectorAll(".cond");
@@ -79,6 +80,7 @@
   save.addEventListener("click", () => {
     save.classList.add("done");
     save.textContent = "✓ Added to stock";
+    addScannedItem(document.querySelector(".cond.on strong").textContent);
     setTimeout(() => { location.href = "screen-1.html"; }, 1200);
   });
 </script>
