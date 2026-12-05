@@ -1,5 +1,12 @@
 {
-  "name": "UI 4",
-  "author": "",
-  "screens": ["screen-1.html"]
+  "name": "Consumer reports on wear",
+  "author": "Matias",
+  "screens": ["consumer.html"],
+  "prototypes": [
+    {
+      "label": "The owner's DPP",
+      "sublabel": "Sees how the jeans wear and adds a report",
+      "screens": ["consumer.html"]
+    }
+  ]
 }
