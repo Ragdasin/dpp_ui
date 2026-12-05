@@ -1,5 +1,8 @@
 {
-  "name": "UI 9",
+  "name": "Webshop search filtered by DPP data",
   "author": "",
-  "screens": ["screen-1.html"]
+  "screens": ["screen-1.html"],
+  "prototypes": [
+    { "label": "Webshop", "sublabel": "Fjord & Co. · search results for “t-shirt”", "frame": "screen", "width": 1280, "height": 820, "screens": ["screen-1.html"] }
+  ]
 }
