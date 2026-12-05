@@ -6,6 +6,50 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="placeholder"><strong>UI 6</strong><span>Screen 1</span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/>
+    <rect x="7" y="7" width="4" height="4" rx=".5"/><rect x="13" y="7" width="4" height="4" rx=".5"/>
+    <rect x="7" y="13" width="4" height="4" rx=".5"/><path d="M13 13h1.5M17 13v1.5M13 17h4M15.5 15.5v0"/>
+  </symbol>
+  <symbol id="unused-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M9 3c0 1.7 1.3 3 3 3s3-1.3 3-3l5 2.5-2 4.5-2-1V21H8V9l-2 1-2-4.5L9 3Z"/>
+  </symbol>
+  <symbol id="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m9 6 6 6-6 6"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <div class="status">
+    <span>9:41</span>
+    <span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <div class="store">
+    <span class="dot"></span>
+    <div>Vejle Recycling Centre<small>Logged in</small></div>
+  </div>
+
+  <h1 class="greeting">What would you like to do today?</h1>
+
+  <div class="actions">
+    <button class="action add" onclick="location.href='screen-2.html'">
+      <span class="icon"><svg><use href="#qr"/></svg></span>
+      <span class="text"><strong>Scan QR</strong><span>Check what an item is made of</span></span>
+      <svg class="chev"><use href="#chev"/></svg>
+    </button>
+
+    <button class="action register" onclick="location.href='screen-4.html'">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span>
+      <span class="text"><strong>History</strong><span>Items you have checked</span></span>
+      <svg class="chev"><use href="#chev"/></svg>
+    </button>
+
+  </div>
+</div>
 </body>
 </html>

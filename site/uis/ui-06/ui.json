@@ -1,5 +1,5 @@
 {
-  "name": "UI 6",
+  "name": "Quality check at the junkyard",
   "author": "",
-  "screens": ["screen-1.html"]
+  "screens": ["screen-1.html", "screen-2.html", "screen-3.html", "screen-4.html"]
 }

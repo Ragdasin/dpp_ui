@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="scanner">
+<div class="app">
+  <div class="camera"></div>
+
+  <div class="status">
+    <span>9:41</span>
+    <span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <div class="topbar">
+    <button class="icon-btn" aria-label="Close" onclick="location.href='screen-1.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <h2>Scan item</h2>
+    <span class="spacer"></span>
+  </div>
+
+  <div class="scan-area">
+    <div class="reticle" id="reticle">
+      <i></i><i></i><i></i><i></i>
+      <div class="scanline"></div>
+      <div class="check"><span>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </span></div>
+    </div>
+    <div class="hint" id="hint">Hold the QR code on the item<br>inside the frame</div>
+  </div>
+
+  <div class="scan-bottom">
+    <button class="sim" id="sim">Simulate scan<small>Demo only</small></button>
+  </div>
+</div>
+
+<script>
+  document.getElementById("sim").addEventListener("click", () => {
+    document.getElementById("reticle").classList.add("ok");
+    document.getElementById("hint").innerHTML = "Product passport found";
+    setTimeout(() => { location.href = "screen-3.html"; }, 900);
+  });
+</script>
+</body>
+</html>
