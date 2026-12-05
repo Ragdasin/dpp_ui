@@ -1,0 +1,6 @@
+/* Shared styles for all screens in this UI. Each screen is 393×852. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: system-ui, -apple-system, "Helvetica Neue", sans-serif; background: #fff; color: #111; }
+.placeholder { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #bbb; }
+.placeholder strong { font-size: 32px; color: #222; font-weight: 600; }
