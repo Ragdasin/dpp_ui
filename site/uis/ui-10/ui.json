@@ -1,5 +1,36 @@
 {
-  "name": "UI 10",
+  "name": "MyWardrobe: a digital wardrobe from product passports",
   "author": "",
-  "screens": ["screen-1.html"]
+  "screens": [
+    "web.html",
+    "screen-1.html",
+    "screen-2.html",
+    "screen-3.html",
+    "screen-4.html",
+    "screen-5.html"
+  ],
+  "prototypes": [
+    {
+      "label": "Webshop",
+      "sublabel": "Order confirmation with the MyWardrobe browser extension",
+      "frame": "screen",
+      "width": 1280,
+      "height": 820,
+      "screens": [
+        "web.html"
+      ],
+      "scale": 0.75
+    },
+    {
+      "label": "MyWardrobe",
+      "sublabel": "The phone app",
+      "screens": [
+        "screen-1.html",
+        "screen-2.html",
+        "screen-3.html",
+        "screen-4.html",
+        "screen-5.html"
+      ]
+    }
+  ]
 }

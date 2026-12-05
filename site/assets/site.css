@@ -69,3 +69,9 @@ body[data-mode="preview"] main { padding: 64px 24px 24px; }
 }
 .reset.show { visibility: visible; opacity: 1; }
 .reset:hover { border-color: #111; color: #111; }
+/* Different apps side by side: more space and a black line between them */
+.screens.apps { gap: 0; align-items: stretch; }
+.screens.apps > .phone { display: flex; flex-direction: column; justify-content: center; padding: 0 72px; }
+.screens.apps > .phone + .phone { border-left: 3px solid #111; }
+.screens.apps > .phone:first-child { padding-left: 0; }
+.screens.apps > .phone:last-child { padding-right: 0; }

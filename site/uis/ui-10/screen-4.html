@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="status">
+    <span>9:41</span>
+    <span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".4"/></svg>
+    </span>
+  </div>
+  <div class="topbar">
+    <button class="icon-btn" aria-label="Back" onclick="location.href='screen-1.html'">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <h2>Item details</h2><span class="spacer"></span>
+  </div>
+  <div class="scroll" id="body"></div>
+  <nav class="tabbar">
+    <a class="tab on" href="screen-1.html">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .7-2 1.7V10l8.4 5.6c1 .7.5 2.4-.8 2.4H4.4c-1.3 0-1.8-1.7-.8-2.4L12 10"/></svg></span>
+      My wardrobe
+    </a>
+    <a class="tab" href="screen-2.html">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="7" width="4" height="4" rx=".5"/><rect x="13" y="7" width="4" height="4" rx=".5"/><rect x="7" y="13" width="4" height="4" rx=".5"/><path d="M13 13h1.5M17 13v1.5M13 17h4"/></svg></span>
+      Add item
+    </a>
+  </nav>
+</div>
+<script src="data.js"></script>
+<script>
+  // screen-4.html?id=raw shows one item from the wardrobe.
+  const it = ALL.find((i) => i.id === new URLSearchParams(location.search).get("id")) || OWNED[2];
+  const HEART = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
+  const pp = passport(it);
+
+  // Wear and repair log, newest first. Each entry says how long the item was owned before it happened.
+  const TODAY_ISO = "2026-12-05";
+  const log = () => (STATE.log[it.id] = STATE.log[it.id] || []);
+  let fixing = null; // index of the entry being marked as fixed
+  let justLogged = new URLSearchParams(location.search).has("logged");
+  const CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+  function wearSummary() {
+    const l = log(), fixed = l.filter((e) => e.fixed).length;
+    return l.length ? `${l.length} logged · ${fixed} fixed` : "";
+  }
+  function wearList() {
+    const l = log();
+    if (!l.length) return `<div class="wear-empty">No wear or damage logged yet</div>`;
+    return l.map((e, i) => [e, i]).sort((a, b) => b[0].date.localeCompare(a[0].date)).map(([e, i]) => `
+      <div class="entry${e.fixed ? " fixed" : ""}">
+        <i class="dot"></i>
+        <div class="e-main">
+          <b>${DAMAGE[e.type]}${e.part ? " · " + e.part : ""}</b>
+          <span>${dayMonthYear(e.date)} · after ${between(it.added, e.date)} of use</span>
+          ${e.fixed
+            ? `<span class="fixed-tag">${CHECK}${FIX[e.fixed.how]} · ${e.fixed.date === e.date ? "same day" : between(e.date, e.fixed.date) + " later"}</span>`
+            : fixing === i
+              ? `<div class="how">${Object.entries(FIX).map(([k, v]) => `<button data-how="${k}">${v}</button>`).join("")}<button class="cancel" id="cancelFix">Cancel</button></div>`
+              : `<div class="open-row"><span class="open-tag">Needs repair</span><button class="fix-btn" data-fix="${i}">Mark as fixed</button></div>`}
+        </div>
+      </div>`).join("");
+  }
+
+  function render() {
+    const fav = STATE.fav.includes(it.id), unused = STATE.unused.includes(it.id);
+    const owned = age(it.added);
+    document.getElementById("body").innerHTML = `
+      <div class="photo" style="background:${it.imgBg}">
+        ${garment(it, 200)}
+        <button class="fav${fav ? " on" : ""}" id="fav" aria-label="Favourite">${HEART}</button>
+        <span class="src"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/></svg>DPP #${pp.dpp}</span>
+      </div>
+      <div class="title"><h3>${it.name}</h3><p>${it.brand}</p></div>
+      <div class="stats">
+        <div><small>Owned for</small><b>${owned === "New" ? "Just added" : owned}</b></div>
+        <div><small>Added</small><b>${monthYear(it.added)}</b></div>
+        <div class="${unused ? "warn" : ""}"><small>Worn</small><b>${unused ? "Never" : "Yes"}</b></div>
+      </div>
+      <div class="label">Your item</div>
+      <div class="opts">
+        <button class="opt${fav ? " on" : ""}" data-list="fav">
+          <span class="oi" style="background:#FBE6E1; color:#D2513C">${HEART}</span>
+          <span class="t"><b>Favourite</b><span>Show it under Favourites</span></span>
+          <span class="switch"></span>
+        </button>
+        <button class="opt${unused ? " on" : ""}" data-list="unused">
+          <span class="oi" style="background:#FBF1DC; color:#9A6A12"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4-3h3a2 2 0 0 0 4 0h3l4 3-2 4-2-1v10H7V10l-2 1-2-4Z"/><path d="M4 20 20 4"/></svg></span>
+          <span class="t"><b>Never used</b><span>You haven't worn it yet</span></span>
+          <span class="switch"></span>
+        </button>
+      </div>
+      <div class="label">Wear &amp; repairs<em>${wearSummary()}</em></div>
+      <div class="wear">${wearList()}
+        <button class="report" onclick="location.href='screen-5.html?id=${it.id}'">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Report wear or damage
+        </button>
+      </div>
+      <div class="label">From the product passport</div>
+      <div class="facts">${pp.facts.map(([k, v]) => `<div class="fact"><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>`;
+    document.querySelectorAll("[data-fix]").forEach((b) => (b.onclick = () => { fixing = +b.dataset.fix; render(); }));
+    document.querySelectorAll("[data-how]").forEach((b) => (b.onclick = () => {
+      log()[fixing].fixed = { date: TODAY_ISO, how: b.dataset.how };
+      fixing = null; share(); render();
+    }));
+    const cancel = document.getElementById("cancelFix");
+    if (cancel) cancel.onclick = () => { fixing = null; render(); };
+    if (justLogged) { document.querySelector(".entry")?.scrollIntoView({ block: "center" }); justLogged = false; }
+    document.querySelectorAll(".opt").forEach((o) => (o.onclick = () => toggleIn(STATE[o.dataset.list], it.id)));
+    document.getElementById("fav").onclick = () => toggleIn(STATE.fav, it.id);
+  }
+  onShare(render);
+  render();
+</script>
+</body>
+</html>

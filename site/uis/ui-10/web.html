@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order confirmation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #DEDCD8; color: #1C1C1E; -webkit-font-smoothing: antialiased; overflow: hidden; font-size: 14px; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+
+  /* A generic browser window */
+  .tabs { height: 40px; display: flex; align-items: flex-end; gap: 8px; padding: 0 14px; background: #DEDCD8; }
+  .lights { display: flex; gap: 8px; align-self: center; margin-right: 12px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; background: #ED6A5E; }
+  .lights i:nth-child(2) { background: #F5BF4F; } .lights i:nth-child(3) { background: #61C554; }
+  .tab { height: 32px; width: 240px; background: #fff; border-radius: 10px 10px 0 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12.5px; }
+  .tab b { width: 14px; height: 14px; border-radius: 4px; background: #1C1C1E; color: #fff; font-size: 9px; display: grid; place-items: center; }
+  .bar { height: 44px; background: #fff; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid #E6E3DE; position: relative; z-index: 3; }
+  .nav { display: flex; gap: 14px; color: #9A958E; }
+  .url { flex: 1; height: 30px; border-radius: 999px; background: #F1EFEC; display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 13px; color: #5E5953; }
+  .url b { color: #1C1C1E; font-weight: 500; }
+  .ext { display: flex; align-items: center; gap: 10px; }
+  .ext .other { width: 22px; height: 22px; border-radius: 6px; background: #EDEBE7; }
+  .ext .mw { position: relative; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; transition: background .15s; }
+  .ext .mw:hover, .ext .mw.open { background: #EEF4F0; }
+  .ext .mw .dot { position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: #D2513C; border: 2px solid #fff; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: #CFC6B8; }
+
+  .page { height: calc(100% - 84px); background: #fff; overflow-y: auto; }
+
+  /* The webshop */
+  .shop-top { height: 60px; display: flex; align-items: center; gap: 36px; padding: 0 56px; border-bottom: 1px solid #EEEBE6; }
+  .logo { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .steps { margin-left: auto; display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: #A39D93; }
+  .steps b { color: #2F8F5B; font-weight: 600; display: flex; gap: 5px; align-items: center; }
+  .steps i { width: 24px; height: 1px; background: #DDD7CD; }
+
+  .confirm { max-width: 1040px; margin: 0 auto; padding: 36px 56px; display: grid; grid-template-columns: 1fr 340px; gap: 40px; }
+  .hero { grid-column: 1 / -1; display: flex; gap: 18px; align-items: center; }
+  .hero .ok { width: 56px; height: 56px; border-radius: 50%; background: #2F8F5B; display: grid; place-items: center; flex: none; }
+  .hero h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .hero p { color: #8A857F; margin-top: 3px; }
+
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #8A857F; font-weight: 600; margin-bottom: 12px; }
+  .line { display: flex; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #EEEBE6; }
+  .line .pic { width: 84px; height: 92px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .line .t { flex: 1; }
+  .line .t b { display: block; font-size: 15px; }
+  .line .t span { display: block; color: #8A857F; font-size: 13px; margin-top: 2px; }
+  .line .p { font-weight: 600; }
+
+  .box { background: #F7F5F1; border-radius: 16px; padding: 18px 20px; margin-bottom: 14px; }
+  .row { display: flex; justify-content: space-between; padding: 5px 0; color: #5E5953; }
+  .row.total { border-top: 1px solid #E6E1D8; margin-top: 8px; padding-top: 12px; color: #1C1C1E; font-weight: 700; font-size: 16px; }
+  .box p { color: #5E5953; line-height: 1.5; font-size: 13.5px; }
+  .box p b { color: #1C1C1E; font-weight: 600; }
+  .cta { display: block; width: 100%; height: 44px; border-radius: 999px; border: 1px solid #1C1C1E; text-align: center; font-weight: 600; }
+
+  /* The MyWardrobe browser extension popup */
+  .pop { position: absolute; top: 80px; right: 52px; width: 372px; background: #fff; border-radius: 18px; z-index: 5;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 24px 60px -12px rgba(0,0,0,.35); overflow: hidden;
+    transform: translateY(-16px); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .2s; }
+  .pop.show { transform: none; opacity: 1; pointer-events: auto; }
+  .pop::before { content: ""; position: absolute; }
+  .p-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 0; }
+  .p-head .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; flex: 1; }
+  .p-head .brand i { width: 26px; height: 26px; border-radius: 8px; background: #2F8F5B; display: grid; place-items: center; }
+  .p-head .x { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #8A857F; }
+  .p-head .x:hover { background: #F4F2EE; }
+  .p-body { padding: 12px 16px 16px; }
+  .p-body h3 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+  .p-body > p { font-size: 13px; color: #8A857F; margin: 4px 0 12px; line-height: 1.4; }
+  .it { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: #F7F5F1; margin-bottom: 6px; transition: background .15s; }
+  .it .pic { width: 44px; height: 48px; border-radius: 10px; display: grid; place-items: center; flex: none; transition: opacity .15s; }
+  .it .t { flex: 1; min-width: 0; }
+  .it .t b { display: block; font-size: 13px; }
+  .it .t span { display: block; font-size: 11.5px; color: #8A857F; }
+  .seg { display: flex; background: #fff; border-radius: 999px; padding: 3px; flex: none; box-shadow: inset 0 0 0 1px #E6E1D8; }
+  .seg button { font-size: 11.5px; font-weight: 600; padding: 5px 9px; border-radius: 999px; color: #8A857F; display: flex; gap: 4px; align-items: center; }
+  .seg button.on { background: #1C1C1E; color: #fff; }
+  .seg button.on.gift { background: #C2577A; }
+  .it.is-gift { background: #FBEFF3; }
+  .it.is-gift .pic { opacity: .5; }
+  .p-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .p-actions button { height: 42px; border-radius: 999px; font-weight: 600; text-align: center; }
+  .p-actions .yes { flex: 1; background: #2F8F5B; color: #fff; }
+  .p-actions .no { padding: 0 16px; color: #5E5953; }
+  .p-note { font-size: 11.5px; color: #A39D93; text-align: center; margin-top: 10px; }
+
+  .done { text-align: center; padding: 8px 6px 6px; }
+  .done .ok { width: 52px; height: 52px; border-radius: 50%; background: #E4F2E9; display: grid; place-items: center; margin: 4px auto 10px; }
+  .done h3 { margin-bottom: 4px; }
+  .done p { font-size: 13px; color: #8A857F; line-height: 1.45; }
+  .done .thumbs { display: flex; justify-content: center; gap: 6px; margin: 14px 0 4px; }
+  .done .thumbs span { width: 44px; height: 48px; border-radius: 10px; display: grid; place-items: center; animation: pop .4s ease both; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  .done .gift-note { margin-top: 10px; font-size: 12px; color: #C2577A; background: #FBEFF3; border-radius: 10px; padding: 8px 10px; }
+</style>
+</head>
+<body>
+  <div class="tabs">
+    <div class="lights"><i></i><i></i><i></i></div>
+    <div class="tab"><b>F</b>Order confirmed · Fjord &amp; Co.</div>
+  </div>
+  <div class="bar">
+    <div class="nav">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+    </div>
+    <div class="url">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span><b>fjordco.dk</b>/checkout/confirmation</span>
+    </div>
+    <div class="ext">
+      <span class="other"></span>
+      <button class="mw" id="mw" title="MyWardrobe">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F8F5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .7-2 1.7V10l8.4 5.6c1 .7.5 2.4-.8 2.4H4.4c-1.3 0-1.8-1.7-.8-2.4L12 10"/></svg>
+        <span class="dot" id="dot" hidden></span>
+      </button>
+      <span class="avatar"></span>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="shop-top">
+      <div class="logo">Fjord &amp; Co.</div>
+      <div class="steps">
+        <span>Bag</span><i></i><span>Delivery</span><i></i><span>Payment</span><i></i>
+        <b><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Confirmation</b>
+      </div>
+    </div>
+
+    <div class="confirm">
+      <div class="hero">
+        <span class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+        <div><h1>Thank you for your order!</h1><p>Order #FC-284913 · Payment received · A receipt is on its way to your email</p></div>
+      </div>
+
+      <div>
+        <h2>Your items</h2>
+        <div id="lines"></div>
+      </div>
+
+      <div>
+        <h2>Summary</h2>
+        <div class="box" id="sum"></div>
+        <div class="box"><p><b>Delivery</b><br>Parcel shop pickup · expected Tue 8 Dec</p></div>
+        <button class="cta">Continue shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pop" id="pop"></div>
+
+<script src="data.js"></script>
+<script>
+  const kr = (n) => "DKK " + n.toLocaleString("da-DK");
+  document.getElementById("lines").innerHTML = BOUGHT.map((b) => `
+    <div class="line">
+      <span class="pic" style="background:${b.imgBg}">${garment(b, 70)}</span>
+      <div class="t"><b>${b.name}</b><span>${b.brand} · Size ${b.size} · Qty 1</span></div>
+      <span class="p">${kr(b.price)}</span>
+    </div>`).join("");
+  const total = BOUGHT.reduce((s, b) => s + b.price, 0);
+  document.getElementById("sum").innerHTML = `
+    <div class="row"><span>Subtotal (3 items)</span><span>${kr(total)}</span></div>
+    <div class="row"><span>Delivery</span><span>Free</span></div>
+    <div class="row total"><span>Total paid</span><span>${kr(total)}</span></div>`;
+
+  // The MyWardrobe extension notices the order and offers to add the items.
+  const pop = document.getElementById("pop"), mw = document.getElementById("mw"), dot = document.getElementById("dot");
+  const gift = {}; // id -> true when the item is a gift
+  const X = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const HANGER = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .7-2 1.7V10l8.4 5.6c1 .7.5 2.4-.8 2.4H4.4c-1.3 0-1.8-1.7-.8-2.4L12 10"/></svg>';
+  const GIFT = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-4-6-4-6-1.5S9 8 12 8c3 0 6 1 6-1.5S14 4 12 8"/></svg>';
+  const head = `<div class="p-head"><span class="brand"><i>${HANGER}</i>MyWardrobe</span><button class="x" id="x">${X}</button></div>`;
+
+  function ask() {
+    const mine = BOUGHT.filter((b) => !gift[b.id]);
+    pop.innerHTML = head + `
+      <div class="p-body">
+        <h3>Add items to your digital wardrobe?</h3>
+        <p>We found product passports for the ${BOUGHT.length} items in this order. Mark anything that's a gift and we'll leave it out.</p>
+        ${BOUGHT.map((b) => `
+          <div class="it${gift[b.id] ? " is-gift" : ""}">
+            <span class="pic" style="background:${b.imgBg}">${garment(b, 40)}</span>
+            <div class="t"><b>${b.name}</b><span>${b.brand} · Size ${b.size}</span></div>
+            <div class="seg" data-id="${b.id}">
+              <button class="${gift[b.id] ? "" : "on"}" data-gift="0">Mine</button>
+              <button class="gift${gift[b.id] ? " on" : ""}" data-gift="1">${GIFT}Gift</button>
+            </div>
+          </div>`).join("")}
+        <div class="p-actions">
+          <button class="no" id="no">Not now</button>
+          <button class="yes" id="yes">${mine.length ? `Add ${mine.length} item${mine.length > 1 ? "s" : ""}` : "Done"}</button>
+        </div>
+        <div class="p-note">Only the product passport is saved – never your payment details.</div>
+      </div>`;
+    pop.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { gift[b.parentElement.dataset.id] = b.dataset.gift === "1"; ask(); }));
+    document.getElementById("x").onclick = document.getElementById("no").onclick = hide;
+    document.getElementById("yes").onclick = () => {
+      if (!mine.length) return hide();
+      addToWardrobe(mine.map((b) => b.id));
+      done(mine);
+    };
+  }
+
+  function done(mine) {
+    const gifts = BOUGHT.filter((b) => gift[b.id]);
+    pop.innerHTML = head + `
+      <div class="p-body done">
+        <div class="ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F8F5B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <h3>${mine.length} item${mine.length > 1 ? "s" : ""} added to your wardrobe</h3>
+        <p>Open MyWardrobe on your phone to see ${mine.length > 1 ? "them" : "it"}.</p>
+        <div class="thumbs">${mine.map((b, i) => `<span style="background:${b.imgBg}; animation-delay:${i * 80}ms">${garment(b, 40)}</span>`).join("")}</div>
+        ${gifts.length ? `<div class="gift-note">${gifts.map((g) => g.name).join(" and ")} ${gifts.length > 1 ? "were" : "was"} left out as a gift</div>` : ""}
+      </div>`;
+    document.getElementById("x").onclick = hide;
+    dot.hidden = true;
+  }
+
+  function show() { pop.classList.add("show"); mw.classList.add("open"); }
+  function hide() { pop.classList.remove("show"); mw.classList.remove("open"); }
+  mw.onclick = () => (pop.classList.contains("show") ? hide() : show());
+
+  if (BOUGHT.some((b) => STATE.added.includes(b.id))) done(BOUGHT.filter((b) => STATE.added.includes(b.id)));
+  else { ask(); dot.hidden = false; setTimeout(show, 1200); }
+</script>
+</body>
+</html>

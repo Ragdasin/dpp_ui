@@ -76,7 +76,8 @@ async function renderUI(n, bust) {
   if (id !== renderId) return;
   counter.textContent = `${n} / ${UI_COUNT}`;
   document.title = `${meta.name} · DPP UI`;
-  const row = el("div", { class: "screens" });
+  // Several different apps (e.g. vendor and customer) get more space and a divider between them.
+  const row = el("div", { class: meta.prototypes && meta.prototypes.length > 1 ? "screens apps" : "screens" });
   // "Restart demo" shows up once someone clicks something inside the UI.
   const reset = el("button", { class: "reset", type: "button" }, "↺ Restart demo");
   reset.addEventListener("click", () => restartDemo(n));
@@ -86,7 +87,7 @@ async function renderUI(n, bust) {
   const phones = meta.prototypes
     ? meta.prototypes.map((p) => ({ file: (p.screens || [])[0] || "screen-1.html", label: p.label, sublabel: p.sublabel,
         // "frame": "screen" shows a plain landscape panel (e.g. a floor plan) instead of a phone.
-        frame: p.frame, width: p.width, height: p.height }))
+        frame: p.frame, width: p.width, height: p.height, scale: p.scale }))
     : (meta.layout === "side-by-side" ? meta.screens : meta.screens.slice(0, 1))
         .map((file, i, all) => ({ file, caption: all.length > 1 ? `Screen ${i + 1}` : "" }));
   phones.forEach((p) => {
@@ -105,12 +106,21 @@ async function renderUI(n, bust) {
     });
     const fig = el("figure", { class: "phone" });
     if (p.label) fig.append(el("div", { class: "label" }, el("strong", {}, p.label), el("span", {}, p.sublabel || "")));
+    const box = el("div", { class: "frame" }, frame);
     if (p.frame === "screen") {
-      frame.style.width = `${p.width || 960}px`;
-      frame.style.height = `${p.height || 640}px`;
+      const w = p.width || 960, h = p.height || 640;
+      frame.style.width = `${w}px`;
+      frame.style.height = `${h}px`;
       fig.classList.add("panel");
+      // "scale": 0.6 shows the panel smaller than the phones next to it.
+      if (p.scale) {
+        frame.style.transform = `scale(${p.scale})`;
+        frame.style.transformOrigin = "top left";
+        box.style.width = `${w * p.scale}px`;
+        box.style.height = `${h * p.scale}px`;
+      }
     }
-    fig.append(el("div", { class: "frame" }, frame));
+    fig.append(box);
     if (p.caption !== undefined) fig.append(el("figcaption", {}, p.caption));
     row.append(fig);
   });
