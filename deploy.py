@@ -89,6 +89,10 @@ def deploy():
 
 if __name__ == "__main__":
     if not TOKEN:
+        if os.environ.get("GITHUB_ACTIONS"):
+            # Shows as a yellow warning on the run in GitHub, instead of a silent green tick.
+            print("::warning::Not deployed: add the repo secret PA_API_TOKEN "
+                  "(Settings → Secrets and variables → Actions).")
         print("PA_API_TOKEN not set: skipping deploy.")
         sys.exit(0)
     if "--setup" in sys.argv:
