@@ -77,11 +77,16 @@ async function renderUI(n, bust) {
   counter.textContent = `${n} / ${UI_COUNT}`;
   document.title = `${meta.name} · DPP UI`;
   const row = el("div", { class: "screens" });
+  // "Restart demo" shows up once someone clicks something inside the UI.
+  const reset = el("button", { class: "reset", type: "button" }, "↺ Restart demo");
+  reset.addEventListener("click", () => restartDemo(n));
   // Default: one phone that starts on the first screen; you click through it yourself.
   // "layout": "side-by-side" in ui.json shows every screen next to each other instead.
   // "prototypes" in ui.json shows one labelled phone per prototype.
   const phones = meta.prototypes
-    ? meta.prototypes.map((p) => ({ file: (p.screens || [])[0] || "screen-1.html", label: p.label, sublabel: p.sublabel }))
+    ? meta.prototypes.map((p) => ({ file: (p.screens || [])[0] || "screen-1.html", label: p.label, sublabel: p.sublabel,
+        // "frame": "screen" shows a plain landscape panel (e.g. a floor plan) instead of a phone.
+        frame: p.frame, width: p.width, height: p.height }))
     : (meta.layout === "side-by-side" ? meta.screens : meta.screens.slice(0, 1))
         .map((file, i, all) => ({ file, caption: all.length > 1 ? `Screen ${i + 1}` : "" }));
   phones.forEach((p) => {
@@ -92,15 +97,35 @@ async function renderUI(n, bust) {
     // Arrow keys still work after clicking inside a screen.
     frame.addEventListener("load", () => {
       try { if (!preview) frame.contentWindow.addEventListener("keydown", onKey); } catch {}
+      try {
+        frame.contentDocument.addEventListener("click", (e) => {
+          if (e.target.closest("button, a, [onclick], [role=button]")) reset.classList.add("show");
+        }, true);
+      } catch {}
     });
     const fig = el("figure", { class: "phone" });
     if (p.label) fig.append(el("div", { class: "label" }, el("strong", {}, p.label), el("span", {}, p.sublabel || "")));
+    if (p.frame === "screen") {
+      frame.style.width = `${p.width || 960}px`;
+      frame.style.height = `${p.height || 640}px`;
+      fig.classList.add("panel");
+    }
     fig.append(el("div", { class: "frame" }, frame));
     if (p.caption !== undefined) fig.append(el("figcaption", {}, p.caption));
     row.append(fig);
   });
-  app.replaceChildren(el("h1", { class: "ui-title" }, meta.name), el("div", { class: "stage" }, row));
+  app.replaceChildren(el("h1", { class: "ui-title" }, meta.name), el("div", { class: "reset-slot" }, reset), el("div", { class: "stage" }, row));
   fit();
+}
+
+// Start a UI's demo over: forget the state its screens share through this page
+// (window.__ui…) or through localStorage (keys starting with "ui01" etc.),
+// and reload every phone from its first screen.
+function restartDemo(n) {
+  for (const k of Object.keys(window)) if (k.startsWith("__ui")) delete window[k];
+  const prefix = "ui" + String(n).padStart(2, "0");
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith(prefix)) localStorage.removeItem(k); } catch {}
+  renderUI(n, Date.now());
 }
 
 // Scale the row of phones down so all screens fit in the window.
@@ -109,6 +134,7 @@ function fit() {
   if (!row) return;
   const stage = row.parentElement;
   row.style.transform = "none";
+  stage.style.height = "";
   const w = row.offsetWidth, h = row.offsetHeight;
   const availW = stage.clientWidth;
   const availH = window.innerHeight - stage.getBoundingClientRect().top - 24;

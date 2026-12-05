@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="find">
+<div class="app">
+  <div class="status">
+    <span>9:41</span>
+    <span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <div class="topbar">
+    <button class="icon-btn" aria-label="Close" id="close"></button>
+    <h2>Find section</h2>
+    <span class="spacer"></span>
+  </div>
+
+  <div class="scroll" id="body"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  // ?id=jeans opens an item from Recent scans. No id = the item that was just scanned.
+  const id = new URLSearchParams(location.search).get("id");
+  const item = ITEMS.find((x) => x.id === id) || SCANNED;
+  const fromHistory = !!id;
+
+  const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>';
+  const close = document.getElementById("close");
+  close.innerHTML = fromHistory ? BACK : X;
+  close.onclick = () => { showOnPlan(null); location.href = fromHistory ? "screen-4.html" : "screen-1.html"; };
+
+  const body = document.getElementById("body");
+  const head = `
+    <div class="item-card">
+      <div class="pic" style="background:${item.imgBg}">${garment(item, 60)}</div>
+      <div><strong>${item.name}</strong><span>${item.brand} · DPP #${item.dpp}</span><span class="price">DKK ${item.price.toLocaleString("en")}</span></div>
+    </div>
+    <div class="facts-grid">${item.facts.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>`;
+
+  let selected = item.matches[0].s;
+
+  function renderMatches() {
+    const [best, ...rest] = item.matches;
+    const row = (m, isBest, rank) => {
+      const s = section(m.s);
+      return `
+        <button class="match${isBest ? " best" : ""}${m.s === selected ? " on" : ""}" data-s="${m.s}" style="--c:${s.color}">
+          <span class="sw" style="background:${s.bg}"><i></i></span>
+          <span class="t"><b>${s.name}${isBest ? '<span class="best-tag">Best fit</span>' : ""}</b><span>${m.reason}</span></span>
+          <span class="rank">${rank}</span>
+          ${isBest ? `<span class="why" style="background:${s.bg}"><b>Why best:</b> ${item.best}</span>` : ""}
+        </button>`;
+    };
+    body.innerHTML = head +
+      `<div class="sec-label"><span>Best fit</span><span>Fits ${item.matches.length} of 8 sections</span></div>` + row(best, true, 1) +
+      (rest.length ? `<div class="sec-label"><span>Also fits</span><span>Ranked by how rare it is here</span></div>` + rest.map((m, i) => row(m, false, i + 2)).join("") : "");
+
+    // Tapping a section only highlights it on the floor plan – staff place the item themselves.
+    body.querySelectorAll(".match").forEach((b) => (b.onclick = () => { selected = b.dataset.s; STATE.selected = selected; share(); renderMatches(); }));
+  }
+
+  // Keep the app in sync when a section is clicked on the floor plan.
+  onShare(() => { if (STATE.selected && STATE.selected !== selected && item.matches.some((m) => m.s === STATE.selected)) { selected = STATE.selected; renderMatches(); } });
+
+  if (fromHistory) {
+    renderMatches();
+    showOnPlan(item, selected);
+  } else {
+    // A fresh scan: read the passport, then match it against the sections.
+    body.innerHTML = head + `
+      <div class="matching-state">
+        <div class="bar" id="bar"><i></i></div>
+        <p id="msg">Reading the product passport…</p>
+      </div>`;
+    const fill = document.querySelector("#bar i");
+    setTimeout(() => (fill.style.width = "45%"), 50);
+    setTimeout(() => { fill.style.width = "85%"; document.getElementById("msg").textContent = "Matching against the store's 8 sections…"; }, 900);
+    setTimeout(() => { fill.style.width = "100%"; }, 1700);
+    setTimeout(() => { STATE.scanned[item.id] = true; renderMatches(); showOnPlan(item, selected); }, 2100);
+  }
+</script>
+</body>
+</html>

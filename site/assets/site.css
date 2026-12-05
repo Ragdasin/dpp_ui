@@ -32,7 +32,7 @@ body[data-mode="preview"] main { padding: 64px 24px 24px; }
 
 /* One UI */
 .ui-title { font-size: 15px; font-weight: 600; text-align: center; margin: 0 0 20px; }
-.stage { display: flex; justify-content: center; overflow: hidden; }
+.stage { display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
 .screens { display: flex; gap: 40px; flex-shrink: 0; transform-origin: top center; }
 .phone { margin: 0; }
 .phone .frame { width: 413px; height: 872px; padding: 10px; border-radius: 58px; background: #111; }
@@ -57,3 +57,15 @@ body[data-mode="preview"] main { padding: 64px 24px 24px; }
 .phone .label { text-align: center; margin-bottom: 18px; }
 .phone .label strong { display: block; font-size: 22px; font-weight: 600; }
 .phone .label span { font-size: 16px; color: #999; }
+.screens { align-items: center; }
+.phone.panel .frame { width: auto; height: auto; padding: 0; border-radius: 28px; background: #fff; box-shadow: 0 0 0 1px #e8e8e8, 0 20px 50px -20px rgba(0,0,0,.18); overflow: hidden; }
+.phone.panel iframe { border-radius: 0; }
+.ui-title { margin-bottom: 8px; }
+.reset-slot { height: 30px; margin-bottom: 8px; display: flex; justify-content: center; }
+.reset {
+  visibility: hidden; opacity: 0; transition: opacity .2s;
+  height: 30px; padding: 0 14px; border-radius: 99px; border: 1px solid #e5e5e5; background: #fff;
+  font: inherit; font-size: 13px; color: #555; cursor: pointer;
+}
+.reset.show { visibility: visible; opacity: 1; }
+.reset:hover { border-color: #111; color: #111; }

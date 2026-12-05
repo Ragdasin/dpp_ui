@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="assess">
+<div class="app">
+  <div class="status">
+    <span>9:41</span>
+    <span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.5" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <div class="topbar">
+    <button class="icon-btn" aria-label="Back" onclick="location.href='screen-1.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <h2>Recent scans</h2>
+    <span class="spacer"></span>
+  </div>
+
+  <div class="scroll" id="list"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  showOnPlan(null);
+
+  // The item scanned in this demo shows up on top once it has been looked up.
+  const list = ITEMS.filter((it) => it.day || STATE.scanned[it.id]).map((it) =>
+    it.day ? it : { ...it, day: "Today", time: "Just now", fresh: true });
+  list.sort((a, b) => (b.fresh ? 1 : 0) - (a.fresh ? 1 : 0));
+
+  const days = [];
+  for (const it of list) {
+    let d = days.find((x) => x.day === it.day);
+    if (!d) days.push((d = { day: it.day, items: [] }));
+    d.items.push(it);
+  }
+
+  let html = `<div class="count"><span>${list.length} items scanned</span><span>Newest first ↓</span></div>`;
+  for (const d of days) {
+    html += `<div class="day">${d.day}</div><div class="hist">`;
+    for (const it of d.items) {
+      const s = section(it.matches[0].s), more = it.matches.length - 1;
+      html += `
+        <a class="h-row${it.fresh ? " fresh" : ""}" href="screen-3.html?id=${it.id}">
+          <span class="h-pic" style="background:${it.imgBg}">${garment(it, 48)}</span>
+          <div class="h-txt">
+            <strong>${it.name}</strong>
+            <span>${it.brand} · ${it.time}</span>
+            <span class="h-sec" style="background:${s.bg}; color:${s.color}"><i style="background:${s.color}"></i>${s.name}</span>
+          </div>
+          ${more ? `<span class="h-more">+${more} more</span>` : ""}
+        </a>`;
+    }
+    html += `</div>`;
+  }
+  document.getElementById("list").innerHTML = html;
+</script>
+</body>
+</html>

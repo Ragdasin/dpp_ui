@@ -1,5 +1,9 @@
 {
-  "name": "UI 8",
+  "name": "Store floor plan sorted by DPP data",
   "author": "",
-  "screens": ["screen-1.html"]
+  "screens": ["plan.html", "screen-1.html", "screen-2.html", "screen-3.html", "screen-4.html"],
+  "prototypes": [
+    { "label": "Store floor plan", "sublabel": "Fjord & Co. Menswear", "frame": "screen", "width": 960, "height": 640, "screens": ["plan.html"] },
+    { "label": "The store's app", "sublabel": "Staff scan an item to find its section", "screens": ["screen-1.html", "screen-2.html", "screen-3.html", "screen-4.html"] }
+  ]
 }
