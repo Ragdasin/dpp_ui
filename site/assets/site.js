@@ -62,8 +62,7 @@ async function renderContents() {
   const items = metas.map((m, i) =>
     el("li", {}, el("a", { href: `#/${i + 1}` },
       el("span", { class: "num" }, String(i + 1).padStart(2, "0")),
-      el("span", {}, m.name),
-      el("span", { class: "author" }, m.author))));
+      el("span", {}, m.name))));
   app.replaceChildren(el("section", { class: "toc" },
     el("h1", {}, "DPP UI"),
     el("p", {}, "10 mobile UIs. Use ← → to browse."),

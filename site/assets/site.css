@@ -28,7 +28,6 @@ body[data-mode="preview"] main { padding: 64px 24px 24px; }
 }
 .toc a:hover { background: #fafafa; }
 .toc .num { color: #bbb; font-variant-numeric: tabular-nums; }
-.toc .author { margin-left: auto; color: #bbb; }
 
 /* One UI */
 .ui-title { font-size: 15px; font-weight: 600; text-align: center; margin: 0 0 20px; }
