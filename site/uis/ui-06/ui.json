@@ -1,5 +1,17 @@
 {
   "name": "Quality check at the junkyard",
   "author": "",
-  "screens": ["screen-1.html", "screen-2.html", "screen-3.html", "screen-4.html"]
+  "screens": ["screen-1.html", "screen-2.html", "screen-3.html", "screen-4.html", "storskrald.html"],
+  "prototypes": [
+    {
+      "label": "The citizen's order",
+      "sublabel": "Vejle Kommune · bestil storskrald",
+      "screens": ["storskrald.html"]
+    },
+    {
+      "label": "The junkyard's app",
+      "sublabel": "Vejle Recycling Centre · quality check",
+      "screens": ["screen-1.html", "screen-2.html", "screen-3.html", "screen-4.html"]
+    }
+  ]
 }

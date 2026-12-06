@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bestil storskrald · Vejle Kommune</title>
+<link rel="stylesheet" href="storskrald.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script>
+/* The citizen orders bulky waste pickup (storskrald) from Vejle Kommune:
+   1. add the things to be picked up, 2. scan the product passport on each one,
+   3. say why it's thrown out (worn or broken, and where it's broken),
+   4. a quality score is calculated from the passport and the answers, and the value information goes to Kredsløb.
+   The items and their passports come from data.js, the same data the junkyard app uses. All data is made up. */
+
+// Danish names, materials and the definite form ("the chair") for the items in data.js.
+const DA = {
+  chair: { name: "Spisebordsstol", mat: "Eg · stål", the: "spisebordsstolen" },
+  office: { name: "Kontorstol", mat: "Plast · stål · skum", the: "kontorstolen" },
+  shelf: { name: "Reol", mat: "Fyr · stål", the: "reolen" },
+  lamp: { name: "Gulvlampe", mat: "Aluminium · hør", the: "gulvlampen" },
+  sofa: { name: "Sofa", mat: "Polyester · skum · spånplade", the: "sofaen" },
+  bike: { name: "Cykel", mat: "Stål · gummi", the: "cyklen" },
+  table: { name: "Sofabord", mat: "Glas · stål", the: "sofabordet" },
+  wardrobe: { name: "Klædeskab", mat: "Spånplade · melamin", the: "klædeskabet" },
+  washer: { name: "Vaskemaskine", mat: "Stål · plast · kobber", the: "vaskemaskinen" },
+  desk: { name: "Skrivebord", mat: "Bøg · stål", the: "skrivebordet" },
+};
+const item = (id) => ITEMS.find((i) => i.id === id);
+const pic = (id, size) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100">${PIC[item(id).pic][1]}</svg>`;
+const bg = (id) => PIC[item(id).pic][0];
+const age = (id) => (item(id).values[1].match(/(\d+) years old/) || [])[1];
+const newPrice = (id) => +item(id).values[3].replace(/[^\d]/g, "");
+
+const I = {
+  back:'<svg width="10" height="17" viewBox="0 0 10 17" fill="none"><path d="M8.5 1.5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  scan:c=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h3v3H8zM13 13h3v3h-3z"/></svg>`,
+  checkSm:c=>`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  check:c=>`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  info:c=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>`,
+};
+const statusBar = `<div class="statusbar"><span>9:41</span><span class="sb-icons">
+  <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#1c1c1e"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#1c1c1e"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#1c1c1e"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#1c1c1e"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="#1c1c1e" fill="none" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#1c1c1e"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="#1c1c1e" opacity=".4"/></svg>
+</span></div>`;
+
+/* ---------------- State ---------------- */
+// list: the things to be picked up, each { uid, id, scanned, scanning, reason: "worn" | "broken", mark: {x, y} }
+let S, uid = 0;
+function fresh() { return { s: "order", list: [], i: 0 }; }
+function go(s) { S.s = s; paint(true); }
+function paint(top) {
+  const app = document.getElementById("app");
+  const sc = app.querySelector(".scroll"), y = sc && !top ? sc.scrollTop : 0;
+  app.innerHTML = statusBar + SCREENS[S.s]();
+  const n = app.querySelector(".scroll"); if (n) n.scrollTop = y;
+}
+const steps = (n) => `<div class="steps">${[1, 2, 3, 4].map((k) => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</div>`;
+const head = (n, back) => `<div class="topnav">${back ? `<button class="back" onclick="${back}">${I.back}</button>` : ""}<span class="ttl">Bestil storskrald</span></div>${steps(n)}`;
+
+/* ---------------- 1. Order ---------------- */
+function order() {
+  const n = S.list.length;
+  return `<div class="scroll">
+    <div class="kommune"><span class="crest">V</span>Vejle Kommune</div>
+    <div class="h-big" style="margin-bottom:14px">Bestil storskrald</div>
+    ${steps(1)}
+    <div class="card">
+      <div class="kv"><span>Adresse</span><span>Nørregade 12, 7100 Vejle</span></div>
+      <div class="kv"><span>Afhentning</span><span>Tirsdag 15. december</span></div>
+    </div>
+    <div class="label">Det skal hentes</div>
+    ${S.list.map((x) => `<div class="item-row">
+      <div class="pic" style="background:${bg(x.id)}">${pic(x.id, 44)}</div>
+      <div class="txt"><div class="t">${DA[x.id].name}</div></div>
+      <button class="rm" onclick="removeItem(${x.uid})" aria-label="Fjern">×</button></div>`).join("")}
+    <button class="add" onclick="go('picker')">${I.plus}Tilføj ting</button>
+  </div>
+  <div class="footer"><button class="btn" ${n ? "" : "disabled"} onclick="go('scan')">Næste</button>
+    ${n ? "" : '<div class="hint">Tilføj de ting, der skal hentes</div>'}</div>`;
+}
+function picker() {
+  return `<div class="scroll">
+    <div class="topnav"><button class="back" onclick="go('order')">${I.back}</button><span class="ttl">Tilføj ting</span></div>
+    <div class="grid">${ITEMS.map((x) => `<button onclick="addItem('${x.id}')">
+      <div class="pic" style="background:${bg(x.id)}">${pic(x.id, 76)}</div>${DA[x.id].name}</button>`).join("")}</div>
+  </div>`;
+}
+function addItem(id) { S.list.push({ uid: ++uid, id, scanned: false, scanning: false, reason: null, mark: null }); go("order"); }
+function removeItem(u) { S.list = S.list.filter((x) => x.uid !== u); paint(); }
+
+/* ---------------- 2. Scan ---------------- */
+function scan() {
+  const done = S.list.every((x) => x.scanned);
+  return `<div class="scroll">
+    ${head(2, "go('order')")}
+    <div class="h-mid">Scan produktpas på alle varer</div>
+    <div class="lead">Find QR-koden på mærkatet og scan den. Så kender vi materialer, alder og stand fra produktpasset.</div>
+    ${S.list.map((x) => `<div class="item-row">
+      <div class="pic" style="background:${bg(x.id)}">${pic(x.id, 44)}</div>
+      <div class="txt"><div class="t">${DA[x.id].name}</div>
+        <div class="s">${x.scanned ? `${item(x.id).brand} · ${DA[x.id].mat} · ${age(x.id)} år<br><span class="scanned">${I.checkSm("#2F8F5B")}Produktpas ${item(x.id).dpp}</span>` : "Ikke scannet endnu"}</div></div>
+      ${x.scanning ? '<div class="spinner"></div>' : x.scanned ? "" : `<button class="scan-btn" onclick="scanItem(${x.uid})">${I.scan("#fff")}Scan</button>`}
+    </div>`).join("")}
+  </div>
+  <div class="footer"><button class="btn" ${done ? "" : "disabled"} onclick="S.i=0;go('reason')">Næste</button>
+    ${done ? "" : '<div class="hint">Scan alle varer for at fortsætte</div>'}</div>`;
+}
+function scanItem(u) {
+  const x = S.list.find((y) => y.uid === u);
+  x.scanning = true; paint();
+  setTimeout(() => { x.scanning = false; x.scanned = true; if (S.s === "scan") paint(); }, 900);
+}
+
+/* ---------------- 3. Reason, one item at a time ---------------- */
+function reason() {
+  const x = S.list[S.i], last = S.i === S.list.length - 1;
+  const ok = x.reason === "worn" || (x.reason === "broken" && x.mark);
+  return `<div class="scroll">
+    ${head(3, S.i ? "S.i--;paint(true)" : "go('scan')")}
+    <div class="label" style="margin-top:0">Vare ${S.i + 1} af ${S.list.length}</div>
+    <div class="h-mid">Hvorfor kasserer du ${DA[x.id].the}?</div>
+    <div class="lead">${item(x.id).brand} · ${DA[x.id].mat} · ${age(x.id)} år</div>
+    <div class="chips big">
+      <button class="chip ${x.reason === "worn" ? "on" : ""}" onclick="setReason('worn')">Nedslidt</button>
+      <button class="chip red ${x.reason === "broken" ? "on" : ""}" onclick="setReason('broken')">Ødelagt</button>
+    </div>
+    ${x.reason === "broken" ? `<div class="label">Tryk på billedet, hvor den er ødelagt</div>
+      <div class="mark-area" style="background:${bg(x.id)}" onclick="setMark(event, this)">${pic(x.id, 200)}
+        ${x.mark ? `<span class="marker" style="left:${x.mark.x}%;top:${x.mark.y}%"></span>` : ""}</div>
+      <div class="mark-hint">${x.mark ? "Skaden er markeret. Tryk igen for at flytte den." : "Tryk på den del, der er gået i stykker"}</div>` : ""}
+  </div>
+  <div class="footer"><button class="btn" ${ok ? "" : "disabled"} onclick="${last ? "calculate()" : "S.i++;paint(true)"}">${last ? "Beregn kvalitet" : "Næste vare"}</button></div>`;
+}
+function setReason(r) { const x = S.list[S.i]; x.reason = r; if (r === "worn") x.mark = null; paint(); }
+function setMark(e, el) {
+  const r = el.getBoundingClientRect();
+  S.list[S.i].mark = { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
+  paint();
+}
+
+/* ---------------- 4. Quality calculation and thank you ---------------- */
+// Quality = the passport's condition score, minus a deduction for what the citizen reported.
+function quality(x) {
+  const base = item(x.id).score, minus = x.reason === "broken" ? 25 : 12;
+  const q = Math.max(5, base - minus);
+  const verdict = q >= 60 ? ["Kan genbruges", "#2F8F5B"] : q >= 40 ? ["Kan repareres", "#B9801A"] : ["Genanvendes som materiale", "#D2513C"];
+  const value = q >= 40 ? Math.round((newPrice(x.id) * q) / 100 / 3 / 10) * 10 : 0;
+  return { base, minus, q, verdict, value };
+}
+function calculate() { go("calc"); setTimeout(() => { if (S.s === "calc") go("done"); }, 1800); }
+function calc() {
+  return `<div class="scroll"><div class="calc"><div class="spinner"></div>
+    <div><b>Beregner kvalitet</b>Ud fra produktpas og dine svar</div></div></div>`;
+}
+function done() {
+  const rs = S.list.map((x) => ({ x, r: quality(x) }));
+  const total = rs.reduce((a, b) => a + b.r.value, 0);
+  return `<div class="scroll">
+    <div class="big-icon" style="background:var(--greenbg);margin-top:14px">${I.check("#2F8F5B")}</div>
+    <div class="h-mid">Tak!</div>
+    <div class="lead">Værdi-information er sendt til Kredsløb. Vi henter dine ting tirsdag 15. december.</div>
+    <div class="label">Kvalitetsberegning</div>
+    <div class="card">${rs.map(({ x, r }) => `<div class="res">
+      <div class="pic" style="background:${bg(x.id)}">${pic(x.id, 38)}</div>
+      <div class="txt"><div class="t">${DA[x.id].name}</div>
+        <div class="s">Produktpas ${r.base} · ${x.reason === "broken" ? "Ødelagt" : "Nedslidt"} −${r.minus}</div>
+        <div class="s" style="color:${r.verdict[1]};font-weight:600">${r.verdict[0]}</div></div>
+      <div class="q" style="color:${r.verdict[1]}">${r.q}<small>kvalitet</small></div></div>`).join("")}</div>
+    ${total ? `<div class="note" style="margin-top:14px">${I.info("#2F8F5B")}<div>Dine ting har en anslået genbrugsværdi på ca. ${total.toLocaleString("da-DK")} kr. Kredsløb sorterer dem, så de kan bruges igen.</div></div>` : ""}
+  </div>
+  <div class="footer"><button class="btn" onclick="S=fresh();paint(true)">Færdig</button></div>`;
+}
+
+const SCREENS = { order, picker, scan, reason, calc, done };
+S = fresh(); paint(true);
+</script>
+</body>
+</html>
