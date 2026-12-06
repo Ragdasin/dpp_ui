@@ -3,6 +3,6 @@
   "author": "",
   "screens": ["screen-1.html"],
   "prototypes": [
-    { "label": "Webshop", "sublabel": "Fjord & Co. · search results for “t-shirt”", "frame": "screen", "width": 1280, "height": 820, "screens": ["screen-1.html"] }
+    { "label": "Webshop", "sublabel": "Fjord & Co. · filter sidebar with DPP filters", "frame": "screen", "width": 1280, "height": 820, "screens": ["screen-1.html"] }
   ]
 }

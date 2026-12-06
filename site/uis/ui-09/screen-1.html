@@ -8,44 +8,21 @@
 <body>
   <header class="top">
     <div class="logo">Fjord &amp; Co.</div>
-    <nav class="nav"><b>Men</b><span>New in</span><span>Brands</span><span>Sale</span></nav>
     <div class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <span>t-shirt</span>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-    </div>
-    <div class="icons">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.4-7 8-7s7 2.5 8 7"/></svg>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
     </div>
   </header>
 
   <div class="wrap">
     <aside class="filters">
       <div class="f-head"><b>Filters</b><button id="clear">Clear all</button></div>
-      <section class="dpp">
-        <div class="dpp-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg>
-          Product passport <span class="tagnew">DPP</span>
-        </div>
-        <p>Filter on data from each item's digital product passport</p>
-        <div id="dpp"></div>
-      </section>
-      <section class="plain">
-        <div class="ft">Size</div>
-        <div class="sizes"><span>S</span><span>M</span><span>L</span><span>XL</span><span>XXL</span></div>
-      </section>
-      <section class="plain">
-        <div class="ft">Price <span>DKK</span></div>
-        <div class="price-bar"></div>
-        <div class="price-lbl"><span>0</span><span>600</span></div>
-      </section>
+      <div id="groups"></div>
     </aside>
 
     <main>
-      <div class="crumbs">Home / Men / Search</div>
       <div class="res-head">
-        <h1>Results for “t-shirt”</h1><span class="count" id="count"></span>
+        <h1>T-shirts</h1><span class="count" id="count"></span>
         <span class="sort">Sort: Relevance ▾</span>
       </div>
       <div class="chips" id="chips"></div>
@@ -58,97 +35,110 @@
 
 <script src="data.js"></script>
 <script>
-  const active = []; // selected DPP filters, in the order they were picked
-  const matches = (p, ids) => ids.every((id) => p.fits[id]);
-  const results = () => PRODUCTS.filter((p) => matches(p, active));
-  const X = '<svg class="x" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  // Filter groups. Inside a group the options are OR'ed, between groups AND'ed.
+  const GROUPS = [
+    { id: "size", name: "Size", kind: "size",
+      options: SIZES.map((s) => ({ id: s, name: s, test: (p) => p.sizes.includes(s) })) },
+    { id: "colour", name: "Colour", kind: "swatch",
+      options: COLOURS.map((c) => ({ id: c.id, name: c.name, hex: c.hex, test: (p) => p.colour === c.id })) },
+    { id: "price", name: "Price", kind: "check", options: PRICES },
+    { id: "brand", name: "Brand", kind: "check",
+      options: BRANDS.map((b) => ({ id: b, name: b, test: (p) => p.brand === b })) },
+    { id: "dpp", name: "Product passport", kind: "check", dpp: true, options: DPP },
+  ];
+  const picked = Object.fromEntries(GROUPS.map((g) => [g.id, []]));
 
-  function toggle(id) {
-    const i = active.indexOf(id);
-    i < 0 ? active.push(id) : active.splice(i, 1);
+  const passes = (p, g) => !picked[g.id].length || g.options.some((o) => picked[g.id].includes(o.id) && o.test(p));
+  const results = (skip) => PRODUCTS.filter((p) => GROUPS.every((g) => g === skip || passes(p, g)));
+
+  function toggle(gid, oid) {
+    const list = picked[gid], i = list.indexOf(oid);
+    i < 0 ? list.push(oid) : list.splice(i, 1);
     render();
   }
 
-  function render() {
-    // Filter list: each count is how many results you'd get by also picking that filter.
-    document.getElementById("dpp").innerHTML = SECTIONS.map((s) => {
-      const on = active.includes(s.id);
-      const n = on ? results().length : PRODUCTS.filter((p) => matches(p, [...active, s.id])).length;
-      return `<button class="opt${on ? " on" : ""}${!on && !n ? " off" : ""}" data-id="${s.id}" style="--c:${s.color}; --bg:${s.bg}">
-        <span class="box"></span>
-        <span class="ico">${icon(s.icon, s.color, 15)}</span>
-        <span class="t"><b>${s.name}</b><span>${s.rule}</span></span>
-        <span class="n">${n}</span>
-      </button>`;
+  function renderGroup(g) {
+    const pool = results(g); // what's left if this group's own choices were ignored
+    const opts = g.options.map((o) => {
+      const on = picked[g.id].includes(o.id);
+      const n = pool.filter(o.test).length;
+      const cls = `opt ${g.kind}${on ? " on" : ""}${!n && !on ? " off" : ""}`;
+      const data = `data-g="${g.id}" data-o="${o.id}"`;
+      if (g.kind === "size") return `<button class="${cls}" ${data}>${o.name}</button>`;
+      if (g.kind === "swatch") return `<button class="${cls}" ${data} title="${o.name}"><i style="background:${o.hex}"></i><span>${o.name}</span></button>`;
+      return `<button class="${cls}" ${data}><span class="box"></span>
+        <span class="t">${o.name}${o.note ? `<small>${o.note}</small>` : ""}</span><span class="n">${n}</span></button>`;
     }).join("");
-    document.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { if (!b.classList.contains("off")) toggle(b.dataset.id); }));
+    const head = g.dpp
+      ? `<div class="g-title dpp-title"><span>${g.name}</span><span class="tag">DPP</span></div>
+         <p class="g-sub">Verified data from each item's digital product passport</p>`
+      : `<div class="g-title">${g.name}</div>`;
+    return `<section class="group${g.dpp ? " dpp" : ""}">${head}<div class="opts ${g.kind}s">${opts}</div></section>`;
+  }
 
-    document.getElementById("clear").classList.toggle("show", active.length > 0);
-    document.getElementById("chips").innerHTML = active.length
-      ? active.map((id) => { const s = section(id);
-          return `<button class="chip" data-id="${id}" style="--c:${s.color}; --bg:${s.bg}">${icon(s.icon, s.color, 14)}${s.name}${X}</button>`; }).join("")
-      : `<span class="hint">${icon("badge", "#A39D93", 14)}Try the product passport filters to see what's behind each tee</span>`;
-    document.querySelectorAll(".chip").forEach((b) => (b.onclick = () => toggle(b.dataset.id)));
+  function render() {
+    // Show the DPP group first so it's easy to find, then the usual webshop filters.
+    const order = [GROUPS[4], ...GROUPS.slice(0, 4)];
+    document.getElementById("groups").innerHTML = order.map(renderGroup).join("");
+    document.querySelectorAll(".opt").forEach((b) =>
+      (b.onclick = () => { if (!b.classList.contains("off")) toggle(b.dataset.g, b.dataset.o); }));
+
+    const chips = GROUPS.flatMap((g) => picked[g.id].map((oid) => {
+      const o = g.options.find((x) => x.id === oid);
+      return `<button class="chip${g.dpp ? " dpp" : ""}" data-g="${g.id}" data-o="${oid}">${g.id === "size" ? "Size " : ""}${o.name}<span>×</span></button>`;
+    }));
+    document.getElementById("chips").innerHTML = chips.join("");
+    document.querySelectorAll(".chip").forEach((b) => (b.onclick = () => toggle(b.dataset.g, b.dataset.o)));
+    document.getElementById("clear").classList.toggle("show", chips.length > 0);
 
     const list = results();
     document.getElementById("count").textContent = `${list.length} product${list.length === 1 ? "" : "s"}`;
-    const grid = document.getElementById("grid");
-    grid.innerHTML = list.length ? list.map(card).join("") :
-      `<div class="empty"><b>No t-shirts match all of these filters</b>Try removing one of them.<br><button id="reset">Clear all filters</button></div>`;
-    grid.querySelectorAll(".card").forEach((c) => (c.onclick = () => openDrawer(c.dataset.id)));
-    const reset = document.getElementById("reset");
-    if (reset) reset.onclick = clearAll;
+    document.getElementById("grid").innerHTML = list.length ? list.map(card).join("") :
+      `<div class="empty"><b>No t-shirts match these filters</b>Try removing one of them.</div>`;
+    document.querySelectorAll(".card").forEach((c) => (c.onclick = () => openDrawer(c.dataset.id)));
   }
 
   function card(p) {
-    // Small icons for the passport categories the tee fits; the active filters are filled in.
-    const dots = SECTIONS.filter((s) => p.fits[s.id]).map((s) => {
-      const hit = active.includes(s.id);
-      return `<i class="${hit ? "hit" : ""}" style="--c:${s.color}" title="${s.name}">${icon(s.icon, hit ? "#fff" : s.color, 13)}</i>`;
-    }).join("");
-    // When filtering, show the passport data that made the tee match the first filter.
-    const first = active[0] && section(active[0]);
-    const why = first ? `<span class="why" style="--c:${first.color}"><i></i>${p.fits[first.id]}</span>` : "";
+    // For each active passport filter, show the passport value that made the tee match.
+    const facts = DPP.filter((d) => picked.dpp.includes(d.id)).map((d) => `<li>${d.show(p)}</li>`).join("");
     return `<button class="card" data-id="${p.id}">
-      <div class="pic" style="background:${p.imgBg}">
-        ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
-        <span class="heart"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></span>
-        ${tee(p, 150)}
-        <span class="dots">${dots}</span>
-      </div>
-      <div class="meta"><b>${p.name}</b><span>${p.brand}</span><span class="price">DKK ${p.price}</span>${why}</div>
+      <div class="pic">${tee(p, 150)}</div>
+      <div class="meta"><b>${p.name}</b><span>${p.brand}</span><span class="price">DKK ${p.price}</span>
+        ${facts ? `<ul class="facts">${facts}</ul>` : ""}</div>
     </button>`;
   }
 
-  function clearAll() { active.length = 0; render(); }
-  document.getElementById("clear").onclick = clearAll;
-
-  // Clicking a tee opens its product passport.
+  // Clicking a tee opens the product page with its passport data.
   const drawer = document.getElementById("drawer"), scrim = document.getElementById("scrim");
   function openDrawer(id) {
     const p = PRODUCTS.find((x) => x.id === id);
-    const fits = SECTIONS.filter((s) => p.fits[s.id]);
+    const colour = COLOURS.find((c) => c.id === p.colour).name;
+    const passport = [
+      ["Made in", p.origin], ["Material", p.material], ["CO₂ footprint", `${p.co2} kg CO₂e`],
+      ["Durability", `${p.washes} washes tested`], ["Certificate", p.ecotex ? "Ecotex" : "None"], ["Colour", colour],
+    ];
     drawer.innerHTML = `
-      <div class="d-top"><span>Product passport · DPP #${p.id.toUpperCase().slice(0, 3)}-${1000 + p.price}</span>
-        <button class="close" id="close">${X}</button></div>
+      <div class="d-top"><button class="close" id="close">×</button></div>
       <div class="d-body">
-        <div class="d-pic" style="background:${p.imgBg}">${tee(p, 170)}</div>
+        <div class="d-pic">${tee(p, 190)}</div>
         <h2>${p.name}</h2>
         <div class="sub"><span>${p.brand}</span><b>DKK ${p.price}</b></div>
-        <h3>From the product passport</h3>
-        <div class="facts">${p.facts.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-        <h3>Matches ${fits.length} of 8 passport filters</h3>
-        ${fits.map((s) => `<div class="fit-row" style="--c:${s.color}; --bg:${s.bg}">
-          <span class="ico">${icon(s.icon, s.color, 15)}</span>
-          <div><b>${s.name}</b><span>${p.fits[s.id]}</span></div></div>`).join("")}
+        <h3>Size</h3>
+        <div class="d-sizes">${SIZES.map((s) => `<span class="${p.sizes.includes(s) ? "" : "na"}">${s}</span>`).join("")}</div>
+        <h3>Product passport <span class="tag">DPP</span></h3>
+        <div class="passport">${passport.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
       </div>
       <div class="d-foot"><button class="bag">Add to bag</button></div>`;
     drawer.classList.add("show"); scrim.classList.add("show");
     document.getElementById("close").onclick = closeDrawer;
+    drawer.querySelectorAll(".d-sizes span:not(.na)").forEach((el) => (el.onclick = () => {
+      drawer.querySelectorAll(".d-sizes span").forEach((x) => x.classList.remove("on")); el.classList.add("on");
+    }));
   }
   function closeDrawer() { drawer.classList.remove("show"); scrim.classList.remove("show"); }
   scrim.onclick = closeDrawer;
 
+  document.getElementById("clear").onclick = () => { GROUPS.forEach((g) => (picked[g.id].length = 0)); render(); };
   render();
 </script>
 </body>
